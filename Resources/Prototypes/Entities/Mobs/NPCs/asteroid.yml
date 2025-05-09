@@ -41,7 +41,7 @@
   - type: Body # Shitmed Change
     prototype: Goliath
   - type: Sprite
-    sprite: Mobs/Aliens/Asteroid/goliath.rsi
+    sprite: _DV/Mobs/Aliens/Asteroid/goliath.rsi # Triad Added SS13 original sprite.
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: goliath
