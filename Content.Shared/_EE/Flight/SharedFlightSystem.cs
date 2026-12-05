@@ -21,6 +21,10 @@ using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
+using Content.Shared.Climbing.Events;
+using Robust.Shared.Physics;
+using Content.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared._EE.Flight;
 
@@ -36,6 +40,7 @@ public abstract class SharedFlightSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
 
     public override void Initialize()
     {
@@ -55,7 +60,6 @@ public abstract class SharedFlightSystem : EntitySystem
         SubscribeLocalEvent<FlightComponent, StunnedEvent>(OnStunned);
         SubscribeLocalEvent<FlightComponent, SleepStateChangedEvent>(OnSleep);
         SubscribeLocalEvent<FlightComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
-        SubscribeLocalEvent<FlightComponent, DamageModifyEvent>(OnDamageModify); // Triad
     }
 
     public override void Update(float frameTime)
@@ -101,7 +105,37 @@ public abstract class SharedFlightSystem : EntitySystem
         if (_net.IsServer)
             RaiseNetworkEvent(new FlightEvent(GetNetEntity(ent), ent.Comp.IsCurrentlyFlying, ent.Comp.IsAnimated));
         if (active)
+        {
             _stamina.TryTakeStamina(ent.Owner, ent.Comp.InitialStaminaCost);
+            if (TryComp(ent.Owner, out FixturesComponent? fixtureComponent))
+            {
+                foreach (var (key, fixture) in fixtureComponent.Fixtures)
+                {
+                    var newMask = (fixture.CollisionMask
+                        & (int)~CollisionGroup.HighImpassable
+                        & (int)~CollisionGroup.MidImpassable)
+                        | (int)CollisionGroup.InteractImpassable;
+                    if (fixture.CollisionMask == newMask)
+                        continue;
+
+                    ent.Comp.ChangedFixtures.Add((key, fixture.CollisionMask));
+                    _physics.SetCollisionMask(ent.Owner,
+                        key,
+                        fixture,
+                        newMask,
+                        manager: fixtureComponent);
+                }
+            }
+        }
+        else
+        {
+            if (TryComp(ent.Owner, out FixturesComponent? fixtureComponent))
+                foreach (var (key, originalMask) in ent.Comp.ChangedFixtures)
+                    if (fixtureComponent.Fixtures.TryGetValue(key, out var fixture))
+                        _physics.SetCollisionMask(ent.Owner, key, fixture, originalMask, fixtureComponent);
+
+            ent.Comp.ChangedFixtures.Clear();
+        }
         _stamina.ToggleStaminaDrain(ent, ent.Comp.StaminaDrainRate, active, false);
 
         _movementSpeed.RefreshMovementSpeedModifiers(ent);

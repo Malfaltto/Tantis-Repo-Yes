@@ -45,7 +45,7 @@ public sealed partial class FlightComponent : Component
     ///     Speed modifier while in flight
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float SpeedModifier = 2.0;
+    public float SpeedModifier = 2.0f;
 
     /// <summary>
     ///     DeltaV - Friction modifier while in flight. Should be less than one so 
@@ -59,6 +59,13 @@ public sealed partial class FlightComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float AccelerationModifer = 1.5f;
+
+    /// <summary>
+    ///     List of fixtures that had their collision mask changed.
+    ///     Required for re-adding the collision mask.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public List<(string key, int originalMask)> ChangedFixtures = new(); // Triad: Added for ability to fly over tables
 
     /// <summary>
     ///     Path to a sound specifier or collection for the noises made during flight
