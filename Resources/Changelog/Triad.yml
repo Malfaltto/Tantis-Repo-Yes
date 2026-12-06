@@ -6609,3 +6609,14 @@ Entries:
   id: 2769
   time: '2026-12-02T21:53:36.0000000+00:00'
   url: https://github.com/Triad-Sector/Triad_Sector/pull/873
+- author: Eillyrea
+  changes:
+    - type: Fix
+      message: >-
+        CITADEL AURIC - AI now has fireteams, overwatch console exists, station
+        console exists, moved a firing battery so the Knight can undock, minor
+        tweaks to firing range, interrogation rooms have remote signalers.  A
+        few other minor things here and there.
+  id: 2770
+  time: '2026-12-06T00:30:14.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/889
