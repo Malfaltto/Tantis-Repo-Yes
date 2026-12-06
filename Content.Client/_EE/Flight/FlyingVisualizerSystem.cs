@@ -36,11 +36,13 @@ public sealed class FlyingVisualizerSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp, false))
             return;
 
-        entity.Comp.PostShader = shader;
-
         if (animateLayer && layer is not null)
+        {
             entity.Comp.LayerSetShader(layer.Value, shader);
+            return;
+        }
 
+        entity.Comp.PostShader = shader;
         entity.Comp.GetScreenTexture = shader is not null;
         entity.Comp.RaiseShaderEvent = shader is not null;
     }
