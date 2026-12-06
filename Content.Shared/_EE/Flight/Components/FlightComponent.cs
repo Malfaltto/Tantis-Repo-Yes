@@ -8,7 +8,7 @@ namespace Content.Shared._EE.Flight;
 ///     Adds an action that allows the user to become temporarily
 ///     weightless at the cost of stamina and hand usage.
 /// </summary>
-[RegisterComponent, NetworkedComponent(), AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent(), AutoGenerateComponentState(true)]
 public sealed partial class FlightComponent : Component
 {
     [DataField]

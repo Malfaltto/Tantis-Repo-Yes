@@ -105,8 +105,6 @@ public abstract class SharedFlightSystem : EntitySystem
         ent.Comp.IsCurrentlyFlying = active;
         ent.Comp.TimeUntilFlap = 0f;
         _actionsSystem.SetToggled(ent.Comp.ToggleActionEntity, ent.Comp.IsCurrentlyFlying);
-        if (_net.IsServer)
-            RaiseNetworkEvent(new FlightEvent(GetNetEntity(ent), ent.Comp.IsCurrentlyFlying, ent.Comp.IsAnimated));
         if (active)
             _stamina.TryTakeStamina(ent.Owner, ent.Comp.InitialStaminaCost);
         else

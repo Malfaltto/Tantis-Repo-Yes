@@ -1,50 +1,50 @@
 using Robust.Client.GameObjects;
 using Content.Shared._EE.Flight;
-using Content.Shared._EE.Flight.Events;
+using Content.Shared.Gravity;
 using Content.Client._EE.Flight.Components;
 
 namespace Content.Client._EE.Flight;
 
 public sealed class FlightSystem : SharedFlightSystem
 {
-    [Dependency] private readonly IEntityManager _entityManager = default!;
+    [Dependency] private SharedFloatingVisualizerSystem _floating = default!;
+
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeNetworkEvent<FlightEvent>(OnFlight);
+        SubscribeLocalEvent<FlightComponent, AfterAutoHandleStateEvent>(OnAfterState);
     }
 
-    private void OnFlight(FlightEvent args)
+    private void OnAfterState(Entity<FlightComponent> ent, ref AfterAutoHandleStateEvent args)
     {
-        var uid = GetEntity(args.Uid);
-        if (!_entityManager.TryGetComponent(uid, out SpriteComponent? sprite)
-            || !args.IsAnimated
-            || !_entityManager.TryGetComponent(uid, out FlightComponent? flight))
+        _floating.RefreshFloat(ent);
+
+        if (!ent.Comp.IsCurrentlyFlying || !ent.Comp.IsAnimated || ent.Comp.AnimationKey == "default")
+        {
+            RemComp<FlightVisualsComponent>(ent);
+            return;
+        }
+
+        if (HasComp<FlightVisualsComponent>(ent) || !TryComp<SpriteComponent>(ent, out var sprite))
             return;
 
         int? targetLayer = null;
-        if (flight.IsLayerAnimated && flight.Layer is not null)
+        if (ent.Comp.IsLayerAnimated && ent.Comp.Layer is not null)
         {
-            targetLayer = GetAnimatedLayer(uid, flight.Layer, sprite);
+            targetLayer = GetAnimatedLayer(ent, ent.Comp.Layer, sprite);
             if (targetLayer == null)
                 return;
         }
 
-        if (args.IsFlying && args.IsAnimated && flight.AnimationKey != "default")
+        AddComp(ent, new FlightVisualsComponent
         {
-            var comp = new FlightVisualsComponent
-            {
-                AnimateLayer = flight.IsLayerAnimated,
-                AnimationKey = flight.AnimationKey,
-                Multiplier = flight.ShaderMultiplier,
-                Offset = flight.ShaderOffset,
-                Speed = flight.ShaderSpeed,
-                TargetLayer = targetLayer,
-            };
-            AddComp(uid, comp);
-        }
-        if (!args.IsFlying)
-            RemComp<FlightVisualsComponent>(uid);
+            AnimateLayer = ent.Comp.IsLayerAnimated,
+            AnimationKey = ent.Comp.AnimationKey,
+            Multiplier = ent.Comp.ShaderMultiplier,
+            Offset = ent.Comp.ShaderOffset,
+            Speed = ent.Comp.ShaderSpeed,
+            TargetLayer = targetLayer,
+        });
     }
 
     public int? GetAnimatedLayer(EntityUid uid, string targetLayer, SpriteComponent? sprite = null)
@@ -55,7 +55,6 @@ public sealed class FlightSystem : SharedFlightSystem
         var index = 0;
         foreach (var layer in sprite.AllLayers)
         {
-            // This feels like absolute shitcode, isn't there a better way to check for it?
             if (layer.Rsi?.Path.ToString() == targetLayer)
                 return index;
             index++;

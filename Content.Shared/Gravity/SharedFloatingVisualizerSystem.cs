@@ -1,13 +1,12 @@
 using System.Numerics;
 using Robust.Shared.Map;
-using Content.Shared._EE.Flight.Events;
 
 namespace Content.Shared.Gravity;
 
 /// <summary>
 /// Handles offsetting a sprite when there is no gravity
 /// </summary>
-public abstract partial class SharedFloatingVisualizerSystem : EntitySystem // DeltaV - Made Partial for Harpy Flying
+public abstract partial class SharedFloatingVisualizerSystem : EntitySystem
 {
     [Dependency] private SharedGravitySystem GravitySystem = default!;
 
@@ -18,8 +17,6 @@ public abstract partial class SharedFloatingVisualizerSystem : EntitySystem // D
         SubscribeLocalEvent<FloatingVisualsComponent, ComponentStartup>(OnComponentStartup);
         SubscribeLocalEvent<GravityChangedEvent>(OnGravityChanged);
         SubscribeLocalEvent<FloatingVisualsComponent, EntParentChangedMessage>(OnEntParentChanged);
-
-        SubscribeNetworkEvent<FlightEvent>(OnFlight);
     }
 
     /// <summary>

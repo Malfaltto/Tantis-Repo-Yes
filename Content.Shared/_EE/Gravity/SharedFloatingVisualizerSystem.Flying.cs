@@ -1,23 +1,10 @@
-using Content.Shared._EE.Flight.Events;
-
 namespace Content.Shared.Gravity;
 
-/// <summary>
-/// Handles flying event handlers.
-/// </summary>
-public abstract partial class SharedFloatingVisualizerSystem : EntitySystem
+public abstract partial class SharedFloatingVisualizerSystem
 {
-    private void OnFlight(FlightEvent args)
+    public void RefreshFloat(EntityUid uid)
     {
-        var uid = GetEntity(args.Uid);
-        if (!TryComp<FloatingVisualsComponent>(uid, out var floating))
-            return;
-
-        floating.CanFloat = args.IsFlying;
-
-        if (!args.IsFlying || !args.IsAnimated)
-            return;
-
-        FloatAnimation(uid, floating.Offset, floating.AnimationKey, floating.AnimationTime);
+        if (TryComp<FloatingVisualsComponent>(uid, out var floating) && CanFloat(uid, floating))
+            FloatAnimation(uid, floating.Offset, floating.AnimationKey, floating.AnimationTime);
     }
 }
