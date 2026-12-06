@@ -1,19 +1,13 @@
 using Content.Shared.Actions;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Gravity;
-using Content.Shared.Hands.Components;
-using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction.Components;
 using Content.Shared._EE.Flight.Events;
 using Content.Shared.Standing;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Climbing.Components;
 using Content.Shared.Climbing.Systems;
 using Content.Shared.Cuffs.Components;
-using Content.Shared.Damage; // Triad
 using Content.Shared.Damage.Components;
-using Content.Shared.FixedPoint; // Triad
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
@@ -32,7 +26,6 @@ public abstract class SharedFlightSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
     [Dependency] private StaminaSystem _stamina = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -144,8 +137,7 @@ public abstract class SharedFlightSystem : EntitySystem
         if (!TryComp<StaminaComponent>(uid, out var stam))
             return false;
 
-        var hasEnoughStamina = stam.StaminaDamage + component.InitialStaminaCost < stam.CritThreshold || stam.Critical;
-        if (!hasEnoughStamina)
+        if (stam.StaminaDamage + component.InitialStaminaCost >= stam.CritThreshold)
         {
             _popupSystem.PopupClient(Loc.GetString("no-flight-exhausted"), uid, uid, PopupType.MediumCaution);
             return false;
