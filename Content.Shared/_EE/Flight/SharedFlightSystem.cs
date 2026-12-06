@@ -5,10 +5,11 @@ using Content.Shared.Gravity;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Components;
-using Content.Shared.Inventory.VirtualItem;
 using Content.Shared._EE.Flight.Events;
 using Content.Shared.Standing;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Climbing.Components;
+using Content.Shared.Climbing.Systems;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage; // Triad
 using Content.Shared.Damage.Components;
@@ -21,9 +22,7 @@ using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
-using Content.Shared.Climbing.Events;
-using Robust.Shared.Physics;
-using Content.Shared.Physics;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared._EE.Flight;
@@ -32,7 +31,6 @@ public abstract class SharedFlightSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private SharedVirtualItemSystem _virtualItem = default!;
     [Dependency] private StaminaSystem _stamina = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
@@ -41,6 +39,8 @@ public abstract class SharedFlightSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private ClimbSystem _climb = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     public override void Initialize()
     {
@@ -60,6 +60,7 @@ public abstract class SharedFlightSystem : EntitySystem
         SubscribeLocalEvent<FlightComponent, StunnedEvent>(OnStunned);
         SubscribeLocalEvent<FlightComponent, SleepStateChangedEvent>(OnSleep);
         SubscribeLocalEvent<FlightComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
+        SubscribeLocalEvent<FlightComponent, PreventCollideEvent>(OnPreventCollide);
     }
 
     public override void Update(float frameTime)
@@ -105,37 +106,11 @@ public abstract class SharedFlightSystem : EntitySystem
         if (_net.IsServer)
             RaiseNetworkEvent(new FlightEvent(GetNetEntity(ent), ent.Comp.IsCurrentlyFlying, ent.Comp.IsAnimated));
         if (active)
-        {
             _stamina.TryTakeStamina(ent.Owner, ent.Comp.InitialStaminaCost);
-            if (TryComp(ent.Owner, out FixturesComponent? fixtureComponent))
-            {
-                foreach (var (key, fixture) in fixtureComponent.Fixtures)
-                {
-                    var newMask = (fixture.CollisionMask
-                        & (int)~CollisionGroup.HighImpassable
-                        & (int)~CollisionGroup.MidImpassable)
-                        | (int)CollisionGroup.InteractImpassable;
-                    if (fixture.CollisionMask == newMask)
-                        continue;
-
-                    ent.Comp.ChangedFixtures.Add((key, fixture.CollisionMask));
-                    _physics.SetCollisionMask(ent.Owner,
-                        key,
-                        fixture,
-                        newMask,
-                        manager: fixtureComponent);
-                }
-            }
-        }
         else
-        {
-            if (TryComp(ent.Owner, out FixturesComponent? fixtureComponent))
-                foreach (var (key, originalMask) in ent.Comp.ChangedFixtures)
-                    if (fixtureComponent.Fixtures.TryGetValue(key, out var fixture))
-                        _physics.SetCollisionMask(ent.Owner, key, fixture, originalMask, fixtureComponent);
+            ClimbOverlapping(ent);
 
-            ent.Comp.ChangedFixtures.Clear();
-        }
+        _physics.RegenerateContacts(ent.Owner);
         _stamina.ToggleStaminaDrain(ent, ent.Comp.StaminaDrainRate, active, false);
 
         _movementSpeed.RefreshMovementSpeedModifiers(ent);
@@ -180,9 +155,16 @@ public abstract class SharedFlightSystem : EntitySystem
         return true;
     }
 
-    private void FreeHands(EntityUid uid)
+    private void ClimbOverlapping(EntityUid uid)
     {
-        _virtualItem.DeleteInHandsMatching(uid, uid);
+        foreach (var other in _lookup.GetEntitiesIntersecting(uid, LookupFlags.Static))
+        {
+            if (!HasComp<ClimbableComponent>(other))
+                continue;
+
+            _climb.ForciblySetClimbing(uid, other);
+            return;
+        }
     }
 
     #endregion
@@ -309,6 +291,15 @@ public abstract class SharedFlightSystem : EntitySystem
     private void OnStepTriggerAttempt(Entity<FlightComponent> ent, ref StepTriggerAttemptEvent args)
     {
         if (ent.Comp.IsCurrentlyFlying)
+            args.Cancelled = true;
+    }
+
+    private void OnPreventCollide(Entity<FlightComponent> ent, ref PreventCollideEvent args)
+    {
+        if (ent.Comp.IsCurrentlyFlying
+            && args.OurFixture.Hard
+            && args.OtherFixture.Hard
+            && HasComp<ClimbableComponent>(args.OtherEntity))
             args.Cancelled = true;
     }
 

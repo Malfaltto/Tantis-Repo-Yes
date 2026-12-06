@@ -61,13 +61,6 @@ public sealed partial class FlightComponent : Component
     public float AccelerationModifer = 1.5f;
 
     /// <summary>
-    ///     List of fixtures that had their collision mask changed.
-    ///     Required for re-adding the collision mask.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public List<(string key, int originalMask)> ChangedFixtures = new(); // Triad: Added for ability to fly over tables
-
-    /// <summary>
     ///     Path to a sound specifier or collection for the noises made during flight
     /// </summary>
     [DataField]
