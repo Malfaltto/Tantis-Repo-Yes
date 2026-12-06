@@ -67,6 +67,9 @@ public abstract class SharedFlightSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        if (_net.IsClient)
+            return;
+
         var query = EntityQueryEnumerator<FlightComponent>();
         while (query.MoveNext(out var uid, out var component))
         {
@@ -78,9 +81,8 @@ public abstract class SharedFlightSystem : EntitySystem
             if (component.TimeUntilFlap > 0f)
                 continue;
 
-            _audio.PlayPredicted(component.FlapSound, uid, uid);
+            _audio.PlayPvs(component.FlapSound, uid);
             component.TimeUntilFlap = component.FlapInterval;
-
         }
     }
     #region Query Functions
