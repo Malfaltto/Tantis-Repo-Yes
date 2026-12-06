@@ -6620,3 +6620,12 @@ Entries:
   id: 2770
   time: '2026-12-06T00:30:14.0000000+00:00'
   url: https://github.com/Triad-Sector-org/Triad_Sector/pull/889
+- author: Monarda-K
+  changes:
+    - type: Tweak
+      message: >-
+        Glass, Plasma, and Uranium Solar Panels have had their power output
+        increased (From 1500/2000/3000 to 2000/5000/8500 respectively).
+  id: 2771
+  time: '2026-12-06T05:37:47.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/871
