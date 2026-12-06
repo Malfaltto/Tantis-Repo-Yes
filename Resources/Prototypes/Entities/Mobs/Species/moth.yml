@@ -57,7 +57,7 @@
       Female: UnisexMoth
       Unsexed: UnisexMoth
   - type: MovementSpeedModifier
-    baseWeightlessAcceleration: 1.5 # Move around more easily in space.
+    baseWeightlessAcceleration: 1.5 # Move around more easily in space. Triad : from weightlessAcceleration to baseWeightlessAcceleration
     baseWeightlessFriction: 1
     baseWeightlessModifier: 1
   - type: Flammable
