@@ -215,7 +215,6 @@
     sprite: _Mono/Objects/Weapons/Melee/ullmansword.rsi
     size: Large
   - type: MeleeWeapon
-    
     wideAnimationRotation: -135
     attackRate: 1.1 # Triad 1.1 < 1.25
     damage:
