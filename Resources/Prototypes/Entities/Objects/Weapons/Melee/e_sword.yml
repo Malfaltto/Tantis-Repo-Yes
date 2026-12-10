@@ -111,7 +111,6 @@
     reflects:
     - Energy
   - type: MeleeWeapon
-    
     wideAnimationRotation: -135
     attackRate: 1.2
     damage:
@@ -173,7 +172,6 @@
       shader: unshaded
       map: [ "blade" ]
   - type: MeleeWeapon
-    
     wideAnimationRotation: 145 
     attackRate: 2 # Triad Raised to make it "low damage, high speed"
     hidden: true
@@ -249,7 +247,6 @@
     color: white
     netsync: false
   - type: MeleeWeapon
-    
     wideAnimationRotation: 145
     attackRate: 3 # Triad Raised to match DPS, smaller size means you could swing it faster
     hidden: true
@@ -355,7 +352,6 @@
   - type: Wieldable
     wieldSound: null # esword light sound instead
   - type: MeleeWeapon
-    
     wideAnimationRotation: -135
     attackRate: 2 # Triad, 2 < 1 Raised to lean into "fast but lower damage" identity
     angle: 100

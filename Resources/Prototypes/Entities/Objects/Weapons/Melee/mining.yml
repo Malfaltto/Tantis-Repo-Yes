@@ -119,7 +119,6 @@
     soundHit:
       path: "/Audio/Items/drill_hit.ogg"
     attackRate: 4
-    
     damage:
       groups:
         Brute: 8
@@ -174,7 +173,6 @@
   - type: AltFireMelee
     attackType: Heavy
   - type: MeleeWeapon
-    
     autoAttack: true #Mono
     attackRate: 1.25
     wideAnimationRotation: -135
@@ -271,7 +269,6 @@
         Brute: -21
 # Triad Start
   - type: MeleeWeapon
-    
     autoAttack: true
     attackRate: 1.25
     wideAnimationRotation: -135
