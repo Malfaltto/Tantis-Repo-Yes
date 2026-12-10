@@ -136,7 +136,6 @@
     grid:
     - 0,0,7,3
   - type: MeleeWeapon
-    
     damage:
       types:
         Blunt: 30
