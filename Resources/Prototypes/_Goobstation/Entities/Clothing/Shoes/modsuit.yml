@@ -21,6 +21,7 @@
   - type: Tag
     tags:
     - WhitelistChameleon
+    - HarpyWearable
   - type: SealableClothing
     sealUpPopup: sealable-clothing-seal-up-boots
     sealDownPopup: sealable-clothing-seal-down-boots
