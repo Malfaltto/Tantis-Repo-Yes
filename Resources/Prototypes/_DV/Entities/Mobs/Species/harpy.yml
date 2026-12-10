@@ -37,6 +37,17 @@
   - type: HarpyVoiceMimicry # Triad : allowed species for harpy to mimic.
     species:
     - Vulpkanin
+    - Vox
+    - Hydrakin
+    - Avali
+    - Resomi
+    - Moth
+    - Reptilian
+    - Tajaran
+    - Ovinia
+    - IPC
+    - Shadekin
+    - Slimeperson
   - type: Sprite
     scale: 0.9, 0.9
     layers:
@@ -126,7 +137,7 @@
     speechSounds: Harpy
     speechVerb: Harpy
     # allowedEmotes: ['Meow', 'Hiss', 'Mew', 'Purr', 'Growl', 'Bark', 'Snarl', 'Whine', 'Howl', 'Awoo', 'Honk', 'HarpyRing', 'HarpyPew', 'HarpyBang', 'Beep', 'HarpyRev', 'HarpyCaw', 'Squish', 'Chitter', 'Squeak', 'Click', 'Belch', 'Squish', Bagawk] # Frontier: add Belch, Squish
-    allowedEmotes: ['Meow', 'Hiss', 'Mew', 'Purr', 'Growl', 'Honk', 'HarpyRing', 'HarpyPew', 'HarpyBang', 'Beep', 'HarpyRev', 'HarpyCaw', 'Squish', 'Chitter', 'Squeak', 'Click', 'Belch', 'Squish', Bagawk] # Triad - Vulpkanin emotes come from HarpyVoiceMimicry
+    allowedEmotes: ['Honk', 'HarpyRing', 'HarpyPew', 'HarpyBang', 'HarpyRev', 'HarpyCaw', 'Click', 'Belch', Bagawk] # Triad - Non-Harpy emotes now come from HarpyVoiceMimicry
   - type: Vocal
     sounds:
       Male: SoundsHarpy
