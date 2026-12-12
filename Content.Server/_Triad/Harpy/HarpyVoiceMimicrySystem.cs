@@ -17,28 +17,21 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<HarpyVoiceMimicryComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<HarpyVoiceMimicryComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<HarpyVoiceMimicryComponent, HarpyVoiceMimicrySelectMessage>(OnSelect);
-    }
-
-    // Reference: HarpySingerSystem adds and removes its action the same way.
+    [SubscribeLocalEvent]
     private void OnMapInit(Entity<HarpyVoiceMimicryComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
         ent.Comp.Selected = ent.Comp.Default;
         Dirty(ent);
     }
-
+    
+    [SubscribeLocalEvent]
     private void OnShutdown(Entity<HarpyVoiceMimicryComponent> ent, ref ComponentShutdown args)
     {
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
     }
-
+    
+    [SubscribeLocalEvent]
     private void OnSelect(Entity<HarpyVoiceMimicryComponent> ent, ref HarpyVoiceMimicrySelectMessage args)
     {
         if (args.Actor != ent.Owner || args.Species == ent.Comp.Selected)
@@ -66,7 +59,6 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
         _popup.PopupEntity(Loc.GetString("harpy-voice-mimicry-popup", ("species", Loc.GetString(species.Name))), ent.Owner, ent.Owner);
     }
 
-    // Reference: SpeechSoundsReplacerSystem keeps PreviousSound to restore the speech sound.
     private void StoreOriginal(Entity<HarpyVoiceMimicryComponent> ent)
     {
         ent.Comp.OriginalSpeechSounds = CompOrNull<SpeechComponent>(ent)?.SpeechSounds;
@@ -84,7 +76,6 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
             SetEmoteSounds(ent, vocal, new(ent.Comp.OriginalEmoteSounds));
     }
 
-    // Check if can be mimic or not
     private bool Mimic(EntityUid uid, EntProtoId mobProto)
     {
         if (!_proto.TryIndex(mobProto, out var proto))
@@ -113,7 +104,6 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
         return true;
     }
 
-    // Reference VocalSystem.LoadSounds() grab the emote sounds by sex.
     private void SetEmoteSounds(EntityUid uid, VocalComponent vocal, Dictionary<Sex, ProtoId<EmoteSoundsPrototype>> sounds)
     {
         vocal.Sounds = sounds;
