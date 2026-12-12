@@ -1,16 +1,13 @@
 - type: inventoryTemplate
   id: harpy
   slots:
-    - name: shoes
-      slotTexture: shoes
-      slotFlags: FEET
-      stripTime: 3
-      uiWindowPos: 1,1
-      strippingWindowPos: 1,3
-      displayName: Shoes
-      whitelist:
-        tags:
-        - HarpyWearable
+  #  - name: shoes # Triad: Removed to incentivize flight control as primary anti-Zego-G.
+  #    slotTexture: shoes
+  #    slotFlags: FEET
+  #    stripTime: 3
+  #    uiWindowPos: 1,1
+  #    strippingWindowPos: 1,3
+  #    displayName: Shoes
     - name: jumpsuit
       slotTexture: uniform
       slotFlags: INNERCLOTHING
