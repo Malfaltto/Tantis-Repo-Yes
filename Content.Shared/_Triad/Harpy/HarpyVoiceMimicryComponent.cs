@@ -24,7 +24,7 @@ public sealed partial class HarpyVoiceMimicryComponent : Component
     /// The entity's own voice. Picking it restores the original sounds.
     /// </summary>
     [DataField]
-    public ProtoId<SpeciesPrototype> Default = "Harpy";
+    public ProtoId<SpeciesPrototype> DefaultVoice = "Human";
 
     [DataField, AutoNetworkedField]
     public ProtoId<SpeciesPrototype>? Selected;
