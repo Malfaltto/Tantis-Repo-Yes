@@ -173,7 +173,6 @@
     #    baseSprintSpeed: 5.0 # Frontier
     baseWeightlessAcceleration: 2.5
   - type: Inventory
-    templateId: harpy
     speciesId: harpy
     displacements:
       jumpsuit:
