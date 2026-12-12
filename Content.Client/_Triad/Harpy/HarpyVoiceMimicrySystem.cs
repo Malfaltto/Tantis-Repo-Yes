@@ -4,13 +4,7 @@ namespace Content.Client._Triad.Harpy;
 
 public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
 {
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<HarpyVoiceMimicryComponent, AfterAutoHandleStateEvent>(OnHandleState);
-    }
-
+    [SubscribeLocalEvent]
     private void OnHandleState(Entity<HarpyVoiceMimicryComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         UpdateAllowedEmotes(ent);
