@@ -7,7 +7,7 @@ namespace Content.Shared._Triad.Harpy;
 /// Swaps allowed emotes on both sides, since the client builds the emote radial from them.
 /// </summary>
 // Reference: EmotesMenu and SharedChatSystem.AllowedToUseEmote, which both filter emotes by AllowedEmotes.
-public abstract class SharedHarpyVoiceMimicrySystem : EntitySystem
+public abstract class SharedVoiceMimicrySystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
@@ -16,10 +16,10 @@ public abstract class SharedHarpyVoiceMimicrySystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<HarpyVoiceMimicryComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<VoiceMimicryComponent, ComponentStartup>(OnStartup);
     }
 
-    private void OnStartup(Entity<HarpyVoiceMimicryComponent> ent, ref ComponentStartup args)
+    private void OnStartup(Entity<VoiceMimicryComponent> ent, ref ComponentStartup args)
     {
         if (TryComp<SpeechComponent>(ent, out var speech))
             ent.Comp.OriginalAllowedEmotes = new(speech.AllowedEmotes);
@@ -27,8 +27,8 @@ public abstract class SharedHarpyVoiceMimicrySystem : EntitySystem
         UpdateAllowedEmotes(ent);
     }
 
-    // This one will update all the allowed emotes. Get all the HarpyVoiceMimicry from yml and set which emotes is allowed.
-    protected void UpdateAllowedEmotes(Entity<HarpyVoiceMimicryComponent> ent)
+    // This one will update all the allowed emotes. Get all the VoiceMimicry from yml and set which emotes is allowed.
+    protected void UpdateAllowedEmotes(Entity<VoiceMimicryComponent> ent)
     {
         if (ent.Comp.OriginalAllowedEmotes == null || !TryComp<SpeechComponent>(ent, out var speech))
             return;

@@ -12,7 +12,7 @@ namespace Content.Shared._Triad.Harpy;
 /// Swap it's speech and emote sound with other species.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
-public sealed partial class HarpyVoiceMimicryComponent : Component
+public sealed partial class VoiceMimicryComponent : Component
 {
     /// <summary>
     /// Species that can be mimicked.
@@ -30,7 +30,7 @@ public sealed partial class HarpyVoiceMimicryComponent : Component
     public ProtoId<SpeciesPrototype>? Selected;
 
     [DataField]
-    public EntProtoId Action = "ActionHarpyVoiceMimicry";
+    public EntProtoId Action = "ActionVoiceMimicry";
 
     [DataField]
     public EntityUid? ActionEntity;
@@ -47,17 +47,17 @@ public sealed partial class HarpyVoiceMimicryComponent : Component
 
 // Reference: ToggleClothingUiKey in ToggleableClothingComponent.
 [Serializable, NetSerializable]
-public enum HarpyVoiceMimicryUiKey : byte
+public enum VoiceMimicryUiKey : byte
 {
     Key,
 }
 
 [Serializable, NetSerializable]
-public sealed class HarpyVoiceMimicrySelectMessage : BoundUserInterfaceMessage
+public sealed class VoiceMimicrySelectMessage : BoundUserInterfaceMessage
 {
     public ProtoId<SpeciesPrototype> Species;
 
-    public HarpyVoiceMimicrySelectMessage(ProtoId<SpeciesPrototype> species)
+    public VoiceMimicrySelectMessage(ProtoId<SpeciesPrototype> species)
     {
         Species = species;
     }

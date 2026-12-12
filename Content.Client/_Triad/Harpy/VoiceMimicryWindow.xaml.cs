@@ -10,13 +10,13 @@ namespace Content.Client._Triad.Harpy;
 
 // Reference: the dropdown in TriadTamperAdminWindow.
 [GenerateTypedNameReferences]
-public sealed partial class HarpyVoiceMimicryWindow : FancyWindow
+public sealed partial class VoiceMimicryWindow : FancyWindow
 {
     public event Action<ProtoId<SpeciesPrototype>>? OnSpeciesSelected;
 
     private readonly List<ProtoId<SpeciesPrototype>> _options = new();
 
-    public HarpyVoiceMimicryWindow()
+    public VoiceMimicryWindow()
     {
         RobustXamlLoader.Load(this);
 
@@ -27,7 +27,7 @@ public sealed partial class HarpyVoiceMimicryWindow : FancyWindow
         };
     }
 
-    public void Populate(IPrototypeManager proto, HarpyVoiceMimicryComponent comp)
+    public void Populate(IPrototypeManager proto, VoiceMimicryComponent comp)
     {
         SpeciesOption.Clear();
         _options.Clear();

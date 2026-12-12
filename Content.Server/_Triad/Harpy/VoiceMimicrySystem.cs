@@ -10,7 +10,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Triad.Harpy;
 
-public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
+public sealed class VoiceMimicrySystem : SharedVoiceMimicrySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IComponentFactory _factory = default!;
@@ -18,7 +18,7 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
     [Dependency] private SharedPopupSystem _popup = default!;
 
     [SubscribeLocalEvent]
-    private void OnMapInit(Entity<HarpyVoiceMimicryComponent> ent, ref MapInitEvent args)
+    private void OnMapInit(Entity<VoiceMimicryComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
         ent.Comp.Selected = ent.Comp.Default;
@@ -26,13 +26,13 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
     }
     
     [SubscribeLocalEvent]
-    private void OnShutdown(Entity<HarpyVoiceMimicryComponent> ent, ref ComponentShutdown args)
+    private void OnShutdown(Entity<VoiceMimicryComponent> ent, ref ComponentShutdown args)
     {
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
     }
     
     [SubscribeLocalEvent]
-    private void OnSelect(Entity<HarpyVoiceMimicryComponent> ent, ref HarpyVoiceMimicrySelectMessage args)
+    private void OnSelect(Entity<VoiceMimicryComponent> ent, ref VoiceMimicrySelectMessage args)
     {
         if (args.Actor != ent.Owner || args.Species == ent.Comp.Selected)
             return;
@@ -59,7 +59,7 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
         _popup.PopupEntity(Loc.GetString("harpy-voice-mimicry-popup", ("species", Loc.GetString(species.Name))), ent.Owner, ent.Owner);
     }
 
-    private void StoreOriginal(Entity<HarpyVoiceMimicryComponent> ent)
+    private void StoreOriginal(Entity<VoiceMimicryComponent> ent)
     {
         ent.Comp.OriginalSpeechSounds = CompOrNull<SpeechComponent>(ent)?.SpeechSounds;
 
@@ -67,7 +67,7 @@ public sealed class HarpyVoiceMimicrySystem : SharedHarpyVoiceMimicrySystem
         ent.Comp.OriginalEmoteSounds = sounds == null ? null : new(sounds);
     }
 
-    private void Restore(Entity<HarpyVoiceMimicryComponent> ent)
+    private void Restore(Entity<VoiceMimicryComponent> ent)
     {
         if (TryComp<SpeechComponent>(ent, out var speech))
             speech.SpeechSounds = ent.Comp.OriginalSpeechSounds;

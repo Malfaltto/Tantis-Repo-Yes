@@ -56,7 +56,7 @@
       collection: HarpyCaws
     Chirp:
       collection: HarpyChirps
-    # Triad removed Vulpkanin sounds now come from HarpyVoiceMimicry
+    # Triad removed Vulpkanin sounds now come from VoiceMimicry
     #Snarl:
     #  collection: VulpkaninSnarls
     #Bark:
