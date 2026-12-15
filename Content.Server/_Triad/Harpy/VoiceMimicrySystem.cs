@@ -10,7 +10,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Triad.Harpy;
 
-public sealed class VoiceMimicrySystem : SharedVoiceMimicrySystem
+public sealed partial class VoiceMimicrySystem : SharedVoiceMimicrySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IComponentFactory _factory = default!;
@@ -21,7 +21,7 @@ public sealed class VoiceMimicrySystem : SharedVoiceMimicrySystem
     private void OnMapInit(Entity<VoiceMimicryComponent> ent, ref MapInitEvent args)
     {
         _actions.AddAction(ent.Owner, ref ent.Comp.ActionEntity, ent.Comp.Action);
-        ent.Comp.Selected = ent.Comp.Default;
+        ent.Comp.Selected = ent.Comp.DefaultVoice;
         Dirty(ent);
     }
     
@@ -37,17 +37,17 @@ public sealed class VoiceMimicrySystem : SharedVoiceMimicrySystem
         if (args.Actor != ent.Owner || args.Species == ent.Comp.Selected)
             return;
 
-        var isDefault = args.Species == ent.Comp.Default;
-        if (!isDefault && !ent.Comp.Species.Contains(args.Species))
+        var isDefaultVoice = args.Species == ent.Comp.DefaultVoice;
+        if (!isDefaultVoice && !ent.Comp.Species.Contains(args.Species))
             return;
 
         if (!_proto.TryIndex(args.Species, out var species))
             return;
 
-        if (ent.Comp.Selected == ent.Comp.Default)
+        if (ent.Comp.Selected == ent.Comp.DefaultVoice)
             StoreOriginal(ent);
 
-        if (isDefault)
+        if (isDefaultVoice)
             Restore(ent);
         else if (!Mimic(ent, species.Prototype))
             return;

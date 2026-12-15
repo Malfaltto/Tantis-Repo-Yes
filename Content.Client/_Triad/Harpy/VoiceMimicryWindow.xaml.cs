@@ -32,9 +32,9 @@ public sealed partial class VoiceMimicryWindow : FancyWindow
         SpeciesOption.Clear();
         _options.Clear();
 
-        _options.Add(comp.Default);
+        _options.Add(comp.DefaultVoice);
         _options.AddRange(comp.Species
-            .Where(s => s != comp.Default && proto.HasIndex(s))
+            .Where(s => s != comp.DefaultVoice && proto.HasIndex(s))
             .OrderBy(s => Loc.GetString(proto.Index(s).Name)));
 
         for (var i = 0; i < _options.Count; i++)
@@ -43,6 +43,6 @@ public sealed partial class VoiceMimicryWindow : FancyWindow
             SpeciesOption.AddItem(name, i);
         }
 
-        SpeciesOption.SelectId(Math.Max(_options.IndexOf(comp.Selected ?? comp.Default), 0));
+        SpeciesOption.SelectId(Math.Max(_options.IndexOf(comp.Selected ?? comp.DefaultVoice), 0));
     }
 }

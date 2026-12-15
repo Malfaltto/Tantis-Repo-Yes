@@ -33,8 +33,8 @@ public abstract class SharedVoiceMimicrySystem : EntitySystem
         if (ent.Comp.OriginalAllowedEmotes == null || !TryComp<SpeechComponent>(ent, out var speech))
             return;
 
-        var selected = ent.Comp.Selected ?? ent.Comp.Default;
-        if (selected == ent.Comp.Default)
+        var selected = ent.Comp.Selected ?? ent.Comp.DefaultVoice;
+        if (selected == ent.Comp.DefaultVoice)
         {
             speech.AllowedEmotes = new(ent.Comp.OriginalAllowedEmotes);
             return;
