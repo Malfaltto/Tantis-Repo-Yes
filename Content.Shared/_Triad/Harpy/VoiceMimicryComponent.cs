@@ -53,12 +53,7 @@ public enum VoiceMimicryUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class VoiceMimicrySelectMessage : BoundUserInterfaceMessage
+public sealed class VoiceMimicrySelectMessage(ProtoId<SpeciesPrototype> species) : BoundUserInterfaceMessage
 {
-    public ProtoId<SpeciesPrototype> Species;
-
-    public VoiceMimicrySelectMessage(ProtoId<SpeciesPrototype> species)
-    {
-        Species = species;
-    }
+    public ProtoId<SpeciesPrototype> Species = species;
 }
