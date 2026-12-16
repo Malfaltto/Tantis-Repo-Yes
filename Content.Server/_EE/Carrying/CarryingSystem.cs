@@ -246,7 +246,7 @@ namespace Content.Server.Carrying
         private void StartCarryDoAfter(EntityUid carrier, EntityUid carried, CarriableComponent component)
         {
             if (!TryComp<PhysicsComponent>(carrier, out var carrierPhysics)
-                || !TryComp<PhysicsComponent>(carried, out var carriedPhysics)
+                || !TryComp<PhysicsComponent>(carried, out var carriedPhysics))
         //        || carriedPhysics.Mass > carrierPhysics.Mass * 2f) # Triad - Removed to allow anyone to carry... well anyone. Weight still determines time.
             {
                 _popupSystem.PopupEntity(Loc.GetString("carry-too-heavy"), carried, carrier, Shared.Popups.PopupType.SmallCaution);
