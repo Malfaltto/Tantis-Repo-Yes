@@ -284,6 +284,3 @@
     checkCanInteract: false
   - type: InstantAction
     event: !type:ToggleFlightEvent
-  - type: PlayerAccuracyModifier
-    spreadMultiplier: 15
-    maxSpreadAngle: 180

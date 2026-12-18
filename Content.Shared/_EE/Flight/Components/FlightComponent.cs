@@ -1,7 +1,6 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Content.Shared._DV.Weapons.Ranged.Components;
 
 namespace Content.Shared._EE.Flight;
 
@@ -49,7 +48,7 @@ public sealed partial class FlightComponent : Component
     public float SpeedModifier = 2.0f;
 
     /// <summary>
-    ///     DeltaV - Friction modifier while in flight. Should be less than one so 
+    ///     DeltaV - Friction modifier while in flight. Should be less than one so
     ///     they have less control while flying. Also applies to friction with no inputs.
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -116,18 +115,23 @@ public sealed partial class FlightComponent : Component
     [DataField]
     public float FlapInterval = 1.0f;
 
-    [DataField]
     public float TimeUntilFlap;
 
+    /// <summary>
+    /// Spread added to held guns while flying, unless the gun is wielded.
+    /// </summary>
     [DataField]
-    public float MinAngle = 15f;
+    public Angle FlyingMinAngle = Angle.FromDegrees(15);
 
     [DataField]
-    public float MaxAngle = 90f;
+    public Angle FlyingMaxAngle = Angle.FromDegrees(90);
 
     [DataField]
-    public float AngleIncrease = 1f;
+    public Angle FlyingAngleIncrease = Angle.FromDegrees(1);
 
+    /// <summary>
+    /// Added to the gun's spread recovery per second; negative slows recovery.
+    /// </summary>
     [DataField]
-    public float AngleDecay = 1f; 
+    public Angle FlyingAngleDecay = Angle.Zero;
 }

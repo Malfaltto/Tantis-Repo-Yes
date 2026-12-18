@@ -9,10 +9,15 @@ using Content.Shared.Climbing.Systems;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.DoAfter;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.StepTrigger.Systems;
+using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Wieldable.Components;
 using Content.Shared.Zombies;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -34,6 +39,8 @@ public abstract class SharedFlightSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private ClimbSystem _climb = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
 
     public override void Initialize()
     {
@@ -54,6 +61,7 @@ public abstract class SharedFlightSystem : EntitySystem
         SubscribeLocalEvent<FlightComponent, SleepStateChangedEvent>(OnSleep);
         SubscribeLocalEvent<FlightComponent, StepTriggerAttemptEvent>(OnStepTriggerAttempt);
         SubscribeLocalEvent<FlightComponent, PreventCollideEvent>(OnPreventCollide);
+        SubscribeLocalEvent<FlightComponent, GunRefreshModifiersEvent>(OnGunRefreshModifiers);
     }
 
     public override void Update(float frameTime)
@@ -111,6 +119,12 @@ public abstract class SharedFlightSystem : EntitySystem
         _movementSpeed.RefreshWeightlessModifiers(ent);
 
         Dirty(ent, ent.Comp);
+
+        foreach (var held in _hands.EnumerateHeld(ent.Owner))
+        {
+            if (TryComp<GunComponent>(held, out var gun))
+                _gun.RefreshModifiers((held, gun), ent.Owner);
+        }
     }
 
     private bool CanFly(EntityUid uid, FlightComponent component)
@@ -293,6 +307,20 @@ public abstract class SharedFlightSystem : EntitySystem
             && args.OtherFixture.Hard
             && HasComp<ClimbableComponent>(args.OtherEntity))
             args.Cancelled = true;
+    }
+
+    private void OnGunRefreshModifiers(Entity<FlightComponent> ent, ref GunRefreshModifiersEvent args)
+    {
+        if (!ent.Comp.IsCurrentlyFlying)
+            return;
+
+        if (TryComp<WieldableComponent>(args.Gun, out var wieldable) && wieldable.Wielded)
+            return;
+
+        args.MinAngle += ent.Comp.FlyingMinAngle;
+        args.MaxAngle += ent.Comp.FlyingMaxAngle;
+        args.AngleIncrease += ent.Comp.FlyingAngleIncrease;
+        args.AngleDecay += ent.Comp.FlyingAngleDecay;
     }
 
     #endregion

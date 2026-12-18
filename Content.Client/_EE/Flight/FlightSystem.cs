@@ -2,9 +2,6 @@ using Robust.Client.GameObjects;
 using Content.Shared._EE.Flight;
 using Content.Shared.Gravity;
 using Content.Client._EE.Flight.Components;
-using Content.Shared._Triad.Weapons.Ranged.Systems;
-using Content.Shared.Weapons.Ranged.Events;
-using Content.Shared.Wieldable.Components;
 
 namespace Content.Client._EE.Flight;
 
@@ -16,7 +13,6 @@ public sealed class FlightSystem : SharedFlightSystem
     {
         base.Initialize();
         SubscribeLocalEvent<FlightComponent, AfterAutoHandleStateEvent>(OnAfterState);
-        SubscribeLocalEvent<FlightComponent, GunRefreshModifiersEvent>(OnGunRefreshModifiers);
     }
 
     private void OnAfterState(Entity<FlightComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -64,17 +60,5 @@ public sealed class FlightSystem : SharedFlightSystem
             index++;
         }
         return null;
-    }
-    private void OnGunRefreshModifiers(Entity<FlightComponent> ent, ref GunRefreshModifiersEvent args)
-    {
-        if (!TryComp<WieldableComponent>(ent, out var wieldable))
-            return;
-        if (wieldable.Wielded)
-            return;
-
-        args.MinAngle += ent.Comp.MinAngle;
-        args.MaxAngle += ent.Comp.MaxAngle;
-        args.AngleIncrease += ent.Comp.AngleIncrease;
-        args.AngleDecay += ent.Comp.AngleDecay;
     }
 }
