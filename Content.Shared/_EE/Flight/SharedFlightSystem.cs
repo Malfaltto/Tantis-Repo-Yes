@@ -315,12 +315,12 @@ public abstract class SharedFlightSystem : EntitySystem
             return;
 
         if (TryComp<WieldableComponent>(args.Gun, out var wieldable) && wieldable.Wielded)
-            return;
-
-        args.MinAngle += ent.Comp.FlyingMinAngle;
-        args.MaxAngle += ent.Comp.FlyingMaxAngle;
-        args.AngleIncrease += ent.Comp.FlyingAngleIncrease;
-        args.AngleDecay += ent.Comp.FlyingAngleDecay;
+        {
+            args.MinAngle += ent.Comp.FlyingMinAngle;
+            args.MaxAngle += ent.Comp.FlyingMaxAngle;
+            args.AngleIncrease += ent.Comp.FlyingAngleIncrease;
+            args.AngleDecay += ent.Comp.FlyingAngleDecay;
+        }
     }
 
     #endregion
