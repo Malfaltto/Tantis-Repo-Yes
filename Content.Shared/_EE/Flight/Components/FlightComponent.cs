@@ -1,6 +1,7 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Content.Shared._DV.Weapons.Ranged.Components;
 
 namespace Content.Shared._EE.Flight;
 
@@ -115,5 +116,18 @@ public sealed partial class FlightComponent : Component
     [DataField]
     public float FlapInterval = 1.0f;
 
+    [DataField]
     public float TimeUntilFlap;
+
+    [DataField]
+    public float MinAngle = 15f;
+
+    [DataField]
+    public float MaxAngle = 90f;
+
+    [DataField]
+    public float AngleIncrease = 1f;
+
+    [DataField]
+    public float AngleDecay = 1f; 
 }
