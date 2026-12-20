@@ -36,7 +36,7 @@
   id: MobGoliath
   parent: [BaseMobAsteroid, BasePlasmaBurnEligible] # Triad - plasma burn
   name: goliath
-  description: A massive fleshy beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions. Originating from volcanic areas, they are resistant to both heat and projectiles, yet their tentacles seem easy to cut...
+  description: A massive fleshy beast that uses long tentacles to ensnare its prey, made stronger by the consumption of... something. Originating from volcanic areas, they are resistant to both heat and projectiles, yet their tentacles seem easy to cut...
   components:
   - type: Body # Shitmed Change
     prototype: Goliath
@@ -373,20 +373,23 @@
 
 - type: entity
   id: FoodRecoveredHivelordRemains
-  parent: FoodEggBase
+  parent: BaseItem
   name: partially digested hivelord remains
-  description: The core of a Hivelord, recently eaten by a Goliath. It seems it was recovered before the Rororium inside was lost... But it seems to be degrading, and fast.
+  description: The core of a Hivelord, recently eaten by a Goliath. It seems it was recovered before all of the Rororium inside was lost... But it seems to be degrading, and fast. Is this what gave these beasts their newfound strength?
   components:
   - type: SolutionContainerManager
     solutions:
       food:
-        maxVol: 5
+        maxVol: 1
         reagents:
         - ReagentId: Rororium
-          Quantity: 5
+          Quantity: 1
+  - type: DrawableSolution
+    solution: food
   - type: Sprite
     sprite: Objects/Consumable/Food/rorocore.rsi
     state: boiled
+    color: "#008000"
   - type: Item
     size: Normal
   - type: Perishable
