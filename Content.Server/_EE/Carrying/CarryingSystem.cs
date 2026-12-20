@@ -51,7 +51,7 @@ namespace Content.Server.Carrying
         [Dependency] private PseudoItemSystem _pseudoItem = default!;
         [Dependency] private ContestsSystem _contests = default!;
         [Dependency] private TransformSystem _transform = default!;
-        [Dependency] ContainerSystem _container = default!;
+        [Dependency] private ContainerSystem _container = default!;
 
         public const float BaseDistanceCoeff = 0.5f; // Frontier: default throwing speed reduction
         public const float MaxDistanceCoeff = 1.0f; // Frontier: default throwing speed reduction
