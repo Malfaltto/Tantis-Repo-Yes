@@ -53,6 +53,18 @@
         Base: goliath
       Dead:
         Base: goliath_dead
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.32
+        density: 220
+        restitution: 0.0
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: Bloodstream
     bloodReagent: Blood
     bloodMaxVolume: 300
@@ -75,8 +87,8 @@
         variation: 0.05
   - type: SoundWhileAlive
   - type: MovementSpeedModifier
-    baseWalkSpeed : 2.00
-    baseSprintSpeed : 2.00
+    baseWalkSpeed : 3.00
+    baseSprintSpeed : 3.00
   - type: Damageable
     damageModifierSet: Goliath
   - type: MobThresholds
@@ -85,14 +97,15 @@
       500: Dead
   - type: MeleeWeapon
     soundHit:
-      path: "/Audio/Weapons/smash.ogg"
+      collection: AlienClaw
     angle: 0
     attackRate: 0.75
     animation: WeaponArcPunch
     damage:
       types:
-        Slash: 15
-        Piercing: 15
+        Blunt: 10
+        Slash: 10
+        Piercing: 10
   - type: NpcFactionMember
     factions:
     - SimpleHostile
