@@ -13,10 +13,13 @@
         name: spationaut hardsuit
         doAfter: 10
       - material: Durathread
-        amount: 10
+        amount: 100
         doAfter: 10
       - material: GoliathHide
-        amount: 30
+        amount: 50
+        doAfter: 10
+      - material: OrganGoliathHeart
+        amount: 10
         doAfter: 10
   - node: hardsuitGoliath
     entity: ClothingOuterHardsuitGoliath
