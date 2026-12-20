@@ -19,7 +19,6 @@
         amount: 50
         doAfter: 10
       - material: OrganGoliathHeart
-        amount: 1
         doAfter: 10
   - node: hardsuitGoliath
     entity: ClothingOuterHardsuitGoliath
