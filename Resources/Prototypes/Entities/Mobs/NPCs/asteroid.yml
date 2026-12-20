@@ -119,6 +119,8 @@
       amount: 3
     - id: MaterialGoliathHide1
       amount: 1
+    - id: FoodRecoveredHivelordRemains
+      amount: 1
 
 - type: entity
   parent: BaseAction
@@ -368,3 +370,32 @@
     size: Normal
   - type: StaticPrice
     price: 500
+
+- type: entity
+  id: FoodRecoveredHivelordRemains
+  parent: FoodEggBase
+  name: partially digested hivelord remains
+  description: The core of a Hivelord, recently eaten by a Goliath. It seems it was recovered before the Rororium inside was lost... But it seems to be degrading, and fast.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: Rororium
+          Quantity: 5
+  - type: Sprite
+    sprite: Objects/Consumable/Food/rorocore.rsi
+    state: boiled
+  - type: Item
+    size: Normal
+  - type: Perishable
+    rotAfter: 60 # It will rot in one minute, but the contents can be extracted.
+    molsPerSecondPerUnitMass: 0
+    forceRotProgression: true
+  - type: RotInto
+    entity: FoodHivelordRemainsInert
+    stage: 1
+  - type: StaticPrice
+    price: 5000
+    
