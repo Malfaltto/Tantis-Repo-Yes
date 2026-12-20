@@ -59,7 +59,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      250: Dead
+      500: Dead
   - type: MeleeWeapon
     soundHit:
       path: "/Audio/Weapons/smash.ogg"
@@ -68,8 +68,8 @@
     animation: WeaponArcPunch
     damage:
       types:
-        Slash: 10
-        Piercing: 10
+        Slash: 15
+        Piercing: 15
   - type: NpcFactionMember
     factions:
     - SimpleHostile
