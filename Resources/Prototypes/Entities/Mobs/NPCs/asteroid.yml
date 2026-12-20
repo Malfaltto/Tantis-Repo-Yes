@@ -389,7 +389,7 @@
   - type: Sprite
     sprite: Objects/Consumable/Food/rorocore.rsi
     state: boiled
-    color: "#008000"
+    color: "#fff01f"
   - type: Item
     size: Normal
   - type: Perishable
