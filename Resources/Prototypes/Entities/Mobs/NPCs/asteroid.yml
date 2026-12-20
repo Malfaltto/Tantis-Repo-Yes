@@ -3,7 +3,7 @@
   parent:
   - BaseMob
   - MobDamageable
-#  - MobAtmosExposed # Triad - Removed as standard Asteroid mobs take heat damage over time if in space
+#   - MobAtmosExposed 
   - MobCombat
   abstract: true
   components:
@@ -53,6 +53,17 @@
         Base: goliath
       Dead:
         Base: goliath_dead
+  - type: Bloodstream
+    bloodReagent: Blood
+    bloodMaxVolume: 300
+    bloodlossDamage:
+      types:
+        Bloodloss:
+          0.5
+    bloodlossHealDamage:
+      types:
+        Bloodloss:
+          -1
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.00
     baseSprintSpeed : 2.00
