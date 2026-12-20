@@ -211,7 +211,7 @@
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitGoliath
   name: goliath hardsuit
-  description: A lightweight hardsuit, adorned with a patchwork of thick, chitinous goliath hide. Resistant to high heat and physical damage, but as tedious to make as it's namesake is dangerous.
+  description: A lightweight hardsuit, adorned with a patchwork of thick, chitinous goliath hide. Resistant to high heat and physical trauma, but as tedious to make as it's namesake is dangerous.
   components:
   - type: Sprite
     sprite: Clothing/OuterClothing/Hardsuits/goliath.rsi
@@ -225,10 +225,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.6
+        Blunt: 0.4
         Slash: 0.6
-        Piercing: 0.6
-        Heat: 0.3 #Goliath hide gets grilled instead of you
+        Piercing: 0.4
+        Heat: 0.4 #Goliath hide gets grilled instead of you
         Radiation: 0.3
         Caustic: 0.8
   - type: ClothingSpeedModifier

@@ -3,7 +3,7 @@
   parent:
   - BaseMob
   - MobDamageable
-  - MobAtmosExposed
+#  - MobAtmosExposed # Triad - Removed as standard Asteroid mobs take heat damage over time if in space
   - MobCombat
   abstract: true
   components:
@@ -36,7 +36,7 @@
   id: MobGoliath
   parent: [BaseMobAsteroid, BasePlasmaBurnEligible] # Triad - plasma burn
   name: goliath
-  description: A massive beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions.
+  description: A massive fleshy beast that uses long tentacles to ensnare its prey, threatening them is not advised under any conditions. Originating from volcanic areas, they are resistant to both heat and projectiles, yet their tentacles seem easy to cut...
   components:
   - type: Body # Shitmed Change
     prototype: Goliath
@@ -56,6 +56,8 @@
   - type: MovementSpeedModifier
     baseWalkSpeed : 2.00
     baseSprintSpeed : 2.00
+  - type: Damageable
+    damageModifierSet: Goliath
   - type: MobThresholds
     thresholds:
       0: Alive
