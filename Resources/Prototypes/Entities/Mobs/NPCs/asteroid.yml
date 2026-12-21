@@ -41,7 +41,7 @@
   - type: Body # Shitmed Change
     prototype: Goliath
   - type: Sprite
-    sprite: _DV/Mobs/Aliens/Asteroid/goliath.rsi # Triad Added SS13 original sprite.
+    sprite: Resources/Textures/_Triad/Mobs/goliath.rsi # Triad Added SS13 original sprite.
     layers:
     - map: ["enum.DamageStateVisualLayers.Base"]
       state: goliath
@@ -76,6 +76,15 @@
       types:
         Bloodloss:
           -1
+  - type: Speech
+    speechSounds: Goliath
+    speechVerb: Reptilian
+    allowedEmotes: ['Scream', 'Laugh', 'Growl', 'Hiss', 'Trill', 'Snarl']
+  - type: Vocal
+    sounds:
+      Male: UnisexGoliath
+      Female: UnisexGoliath
+      Unsexed: UnisexGoliath
   - type: SpamEmitSound
     minInterval: 5
     maxInterval: 15
@@ -383,35 +392,3 @@
     size: Normal
   - type: StaticPrice
     price: 500
-
-- type: entity
-  id: FoodRecoveredHivelordRemains
-  parent: BaseItem
-  name: partially digested hivelord remains
-  description: The core of a Hivelord, recently eaten by a Goliath. It seems it was recovered before all of the Rororium inside was lost... But it seems to be degrading, and fast. Is this what gave these beasts their newfound strength?
-  components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 1
-        reagents:
-        - ReagentId: Rororium
-          Quantity: 1
-  - type: DrawableSolution
-    solution: food
-  - type: Sprite
-    sprite: Objects/Consumable/Food/rorocore.rsi
-    state: boiled
-    color: "#fff01f"
-  - type: Item
-    size: Normal
-  - type: Perishable
-    rotAfter: 60 # It will rot in one minute, but the contents can be extracted.
-    molsPerSecondPerUnitMass: 0
-    forceRotProgression: true
-  - type: RotInto
-    entity: FoodHivelordRemainsInert
-    stage: 1
-  - type: StaticPrice
-    price: 5000
-    
