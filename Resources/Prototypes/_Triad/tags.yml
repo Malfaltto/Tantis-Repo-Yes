@@ -113,3 +113,12 @@
 # Safety deposit
 - type: Tag
   id: SafetyDepositBox
+
+- type: Tag # Added to give some items necessary tags for use with crafting recipe
+  id: GoliathMaskHoodPart
+
+- type: Tag # Added to give some items necessary tags for use with crafting recipe
+  id: GoliathMaskXenoPart
+
+- type: Tag # Added to give some items necessary tags for use with crafting recipe
+  id: GoliathMaskIntercomPart
