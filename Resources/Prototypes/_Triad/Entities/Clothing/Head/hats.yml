@@ -121,6 +121,7 @@
       head:
       - state: equipped-HELMET
         color: "#635f69"
+
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadGoliathMask
@@ -131,12 +132,18 @@
     sprite: Clothing/Head/Hardsuits/goliathhelm.rsi
     layers:
     - state: icon
+    - state: icon-unshaded
+      shader: unshaded
   - type: Clothing
     clothingVisuals:
       head:
       - state: equipped-head
+      - state: equipped-head-unshaded
+        shader: unshaded
       head-vox:
       - state: equipped-head-vox
+      - state: equipped-head-unshaded-vox
+        shader: unshaded
   - type: Construction
     graph: CraftGoliathMask
     node: ClothingHeadGoliathMask
