@@ -121,3 +121,24 @@
       head:
       - state: equipped-HELMET
         color: "#635f69"
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadGoliathMask
+  name: Goliath Mask
+  description: An odd helmet made up of various Xeno parts, the tattered remains of a Goliath Hood, and some electronics. You find your voice is not your own when using it... What is that...?
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hardsuits/goliathhelm.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    clothingVisuals:
+      head:
+      - state: equipped-head
+      head-vox:
+      - state: equipped-head-vox
+  - type: Construction
+    graph: CraftGoliathMask
+    node: ClothingHeadGoliathMask
+  - type: SpeechSoundsReplacer
+    speechSounds: GoliathMask

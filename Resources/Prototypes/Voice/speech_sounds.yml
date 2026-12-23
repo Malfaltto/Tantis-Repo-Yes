@@ -177,3 +177,12 @@
     path: /Audio/_Goobstation/Voice/Chrono/dagger.ogg
   exclaimSound:
     path: /Audio/_Goobstation/Voice/Chrono/contact.ogg
+
+- type: speechSounds
+  id: GoliathMask
+  saySound:
+    path: /Audio/_Triad/Effects/Goliath/GoliathMask-01.ogg
+  askSound:
+    path: /Audio/_Triad/Effects/Goliath/GoliathMask-03.ogg
+  exclaimSound:
+    path: /Audio/_Triad/Effects/Goliath/GoliathMask-02.ogg

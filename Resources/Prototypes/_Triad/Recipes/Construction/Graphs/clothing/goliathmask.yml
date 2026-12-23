@@ -1,0 +1,34 @@
+- type: constructionGraph
+  id: CraftGoliathMask
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: ClothingHeadGoliathMask
+      steps:
+      - tag: HelmetEVA
+        name: an EVA helmet
+        icon:
+          sprite: Clothing/Head/Helmets/eva_large.rsi
+          state: icon
+        doafter: 10
+      - tag: GoliathMaskHoodPart
+        name: a Goliath hood
+        icon:
+          sprite: Clothing/Head/Hoods/goliathcloak.rsi
+          state: icon
+        doafter: 10
+      - tag: Recyclable
+        name: intercom parts
+        icon:
+          sprite: Objects/Materials/Scrap/generic.rsi
+          state: junk-intercom-1
+        doafter: 10
+      - tag: GoliathMaskXenoPart
+        name: a chunk of Xeno chitin
+        icon:
+          sprite: _Mono/Objects/Specific/Xeno/xeno_materials.rsi
+          state: chitin-chunk    
+        doafter: 10
+  - node: ClothingHeadGoliathMask
+    entity: ClothingHeadGoliathMask

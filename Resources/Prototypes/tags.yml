@@ -605,6 +605,12 @@
 - type: Tag
   id: Goliath
 
+- type: Tag # Added to give some items necessary tags for use with crafting recipe
+  id: GoliathMaskHoodPart
+
+- type: Tag # Added to give some items necessary tags for use with crafting recipe
+  id: GoliathMaskXenoPart
+
 - type: Tag
   id: GPS
 
