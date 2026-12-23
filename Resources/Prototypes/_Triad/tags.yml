@@ -114,11 +114,12 @@
 - type: Tag
   id: SafetyDepositBox
 
-- type: Tag # Added to give some items necessary tags for use with crafting recipe
+# Goliath Mask parts
+- type: Tag
   id: GoliathMaskHoodPart
 
-- type: Tag # Added to give some items necessary tags for use with crafting recipe
+- type: Tag
   id: GoliathMaskXenoPart
 
-- type: Tag # Added to give some items necessary tags for use with crafting recipe
+- type: Tag
   id: GoliathMaskIntercomPart
