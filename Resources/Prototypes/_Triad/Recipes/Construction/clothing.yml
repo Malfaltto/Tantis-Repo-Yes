@@ -6,5 +6,5 @@
   targetNode: ClothingHeadGoliathMask
   category: construction-category-clothing
   description: A chitinous mask that changes how the wearers voice sounds... but to what?
-  icon: { sprite: _Triad/Clothing/Head/Mask/goliathmask.rsi, state: icon }
+  icon: { sprite: _Triad/Clothing/Mask/goliathmask.rsi, state: icon }
   objectType: Item
