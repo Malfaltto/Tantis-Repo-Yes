@@ -11,24 +11,24 @@
         icon:
           sprite: Clothing/Head/Helmets/eva_large.rsi
           state: icon
-        doAfter: 10
+        doAfter: 5
       - tag: GoliathMaskHoodPart
         name: a goliath hood
         icon:
           sprite: Clothing/Head/Hoods/goliathcloak.rsi
           state: icon
-        doAfter: 10
+        doAfter: 5
       - tag: Recyclable
         name: intercom parts
         icon:
           sprite: Objects/Materials/Scrap/generic.rsi
           state: junk-intercom-1
-        doAfter: 10
+        doAfter: 5
       - tag: GoliathMaskXenoPart
         name: a chunk of xeno chitin
         icon:
           sprite: _Mono/Objects/Specific/Xeno/xeno_materials.rsi
           state: chitin-chunk    
-        doAfter: 10
+        doAfter: 5
   - node: ClothingHeadGoliathMask
     entity: ClothingHeadGoliathMask
