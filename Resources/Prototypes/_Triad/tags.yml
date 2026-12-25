@@ -116,7 +116,7 @@
 
 # Goliath Mask parts
 - type: Tag
-  id: GoliathMaskHoodPart
+  id: GoliathMaskCloakPart
 
 - type: Tag
   id: GoliathMaskXenoPart

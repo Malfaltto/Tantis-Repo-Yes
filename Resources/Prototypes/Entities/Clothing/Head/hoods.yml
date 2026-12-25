@@ -177,7 +177,6 @@
   - type: Tag
     tags:
     - WhitelistChameleon
-    - GoliathMaskHoodPart # Triad Added for Goliath Mask crafting
   - type: HideLayerClothing
     slots:
     - Hair

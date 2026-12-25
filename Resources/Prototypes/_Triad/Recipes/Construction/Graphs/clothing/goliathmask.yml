@@ -12,14 +12,14 @@
           sprite: Clothing/Head/Helmets/eva_large.rsi
           state: icon
         doAfter: 5
-      - tag: GoliathMaskHoodPart
-        name: a goliath hood
+      - tag: GoliathMaskCloakPart
+        name: a goliath cloak
         icon:
-          sprite: Clothing/Head/Hoods/goliathcloak.rsi
+          sprite: Clothing/Neck/Cloaks/goliathcloak.rsi
           state: icon
         doAfter: 5
       - tag: Recyclable
-        name: intercom parts
+        name: some intercom parts
         icon:
           sprite: Objects/Materials/Scrap/generic.rsi
           state: junk-intercom-1
