@@ -2,4 +2,4 @@
 - type: shader
   id: Flap
   kind: source
-  path: "/Textures/_EE/Shaders/flap.swsl"
+  path: "/Textures/_Triad/Shaders/flap.swsl"
