@@ -206,7 +206,7 @@
     jumpSound: /Audio/Effects/Footsteps/suitstep2.ogg
   - type: ActionGrant
     actions:
-    - ActionGravityJumpEnhanced
+    - ActionGravityJump
   - type: ItemActionGrant
     actions:
     - ActionGravityJump
