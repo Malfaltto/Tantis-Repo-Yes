@@ -2,6 +2,7 @@
 - type: roleLoadout
   id: JobStationRepresentative # Overseer
   groups:
+  - ContractorArmband
   - StationRepHead
   - StationRepNeck
   - StationRepJumpsuit
@@ -26,6 +27,7 @@
 - type: roleLoadout
   id: JobCCServiceWorker
   groups:
+  - ContractorArmband
   - ServiceWorkerHead
   - ContractorNeck
   - ServiceWorkerJumpsuit
@@ -57,12 +59,9 @@
 - type: roleLoadout
   id: JobPlantManager
   groups:
+  - ContractorArmband
   - ChiefEngineerHead
   - DoINeck
-  - ContractorCartridge
-  - ContractorImplanter
-  - ContractorFirearm
-  - ContractorMag
   - PlantManagerJumpsuit
   - PlantGloves
   - PlantManagerBackpack
@@ -75,19 +74,23 @@
   - PlantTools
   - ContractorBoxSurvival
   - ContractorWallet
+  - ContractorCartridge
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
+  - ContractorFirearm
+  - ContractorMag
+  - ContractorArmorPlates
 
 # The Sector Technician is station-engineer tier. No ID group, keeps the plant ID from starting gear.
 - type: roleLoadout
   id: JobPlantTechnician
   groups:
+  - ContractorArmband
   - PlantTechnicianHead
-  - ContractorCartridge
-  - ContractorImplanter
-  - ContractorFirearm
-  - ContractorMag
   - PlantTechnicianNeck
   - PlantTechnicianJumpsuit
   - PlantGloves
@@ -102,14 +105,22 @@
   - PlantTools
   - ContractorBoxSurvival
   - ContractorWallet
+  - ContractorCartridge
+  - ContractorImplanter
+  - ContractorUtility
+  - ContractorFun
   - ContractorTrinkets
   - ContractorBureaucracy
   - NFSpeciesSpecific
+  - ContractorFirearm
+  - ContractorMag
+  - ContractorArmorPlates
 
 # TFA High Command share one wardrobe; the Representative defaults to full dress, the Intern to the uniform alone.
 - type: roleLoadout
   id: JobTfaHighCommandRep
   groups:
+  - ContractorArmband
   - HighCommandRepHead
   - HighCommandJumpsuit
   - HighCommandRepGloves
@@ -127,6 +138,7 @@
 - type: roleLoadout
   id: JobTfaHighCommandIntern
   groups:
+  - ContractorArmband
   - HighCommandHead
   - HighCommandJumpsuit
   - HighCommandGloves
