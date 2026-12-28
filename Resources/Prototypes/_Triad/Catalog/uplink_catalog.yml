@@ -1,0 +1,12 @@
+- type: listing
+  id: UplinkBootsJordans
+  name: uplink-boots-gorlexsneakers-name
+  description: uplink-boots-gorlexsneakers-desc
+  productEntity: ClothingShoesRealJordans
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 15 # Mono # Mono
+  cost:
+    Telecrystal: 25 # Mono # 3->2 Mono Edit
+  categories:
+  - UplinkWearables
