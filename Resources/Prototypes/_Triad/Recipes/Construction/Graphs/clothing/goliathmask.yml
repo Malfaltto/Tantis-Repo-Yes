@@ -18,7 +18,7 @@
           sprite: Clothing/Neck/Cloaks/goliathcloak.rsi
           state: icon
         doAfter: 5
-      - tag: Recyclable
+      - tag: GoliathMaskIntercomPart
         name: some intercom parts
         icon:
           sprite: Objects/Materials/Scrap/generic.rsi
