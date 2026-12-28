@@ -167,7 +167,7 @@
       toggleable-clothing: !type:Container {}
   - type: Tag
     tags:
-    - GoliathMaskCloakPart # Triad Added for Goliath Mask crafting
+    - GoliathCloak # Triad Added for Goliath Mask crafting
 
 - type: entity
   parent: ClothingNeckBase

@@ -12,19 +12,19 @@
           sprite: Clothing/Head/Helmets/eva_large.rsi
           state: icon
         doAfter: 5
-      - tag: GoliathMaskCloakPart
+      - tag: GoliathCloak
         name: a goliath cloak
         icon:
           sprite: Clothing/Neck/Cloaks/goliathcloak.rsi
           state: icon
         doAfter: 5
-      - tag: GoliathMaskIntercomPart
+      - tag: IntercomParts
         name: some intercom parts
         icon:
           sprite: Objects/Materials/Scrap/generic.rsi
           state: junk-intercom-1
         doAfter: 5
-      - tag: GoliathMaskXenoPart
+      - tag: XenoChitin
         name: a chunk of xeno chitin
         icon:
           sprite: _Mono/Objects/Specific/Xeno/xeno_materials.rsi

@@ -25,7 +25,7 @@
   - type: Tag
     tags:
     - Recyclable
-    - GoliathMaskIntercomPart # Triad Added for Goliath Mask crafting
+    - IntercomParts # Triad Added for Goliath Mask crafting
 
 - type: entity
   parent: BaseStructure

@@ -116,13 +116,14 @@
 
 # Goliath Mask parts
 - type: Tag
-  id: GoliathMaskCloakPart
+  id: GoliathCloak
 
 - type: Tag
-  id: GoliathMaskXenoPart
+  id: XenoChitin
 
 - type: Tag
-  id: GoliathMaskIntercomPart
+  id: IntercomParts
+
 # Wallmount recharger crafting tag
 - type: Tag
   id: RechargerElectronics
