@@ -424,7 +424,7 @@
   - type: LimitedCharges
     maxCharges: 3
   - type: AutoRecharge
-    rechargeDuration: 3
+    rechargeDuration: 8
   - type: InstantAction
     event: !type:GravityJumpEvent {}
 
