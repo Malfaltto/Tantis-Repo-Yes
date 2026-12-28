@@ -2,11 +2,11 @@ using Content.Client._NF.Shipyard.UI;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared._NF.Shipyard.BUI;
 using Content.Shared._NF.Shipyard.Events;
+using Content.Shared.Popups; // Triad
 using static Robust.Client.UserInterface.Controls.BaseButton;
 using Robust.Client.UserInterface;
 using Content.Client._Triad.ShipPreview.UI; // Triad
 using Content.Client._Triad.Shipyard.Save; // Triad
-using Content.Shared._NF.Shipyard.Components; // Triad
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.Player;
 using Content.Client._Triad.Shipyard.UI; // Triad
@@ -37,6 +37,7 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
     {
         base.Open();
         _menu = this.CreateWindow<ShipyardConsoleMenu>();
+        _menu.OwnerUid = Owner;
         // Disable the NFSD popup for now.
         // var rules = new FormattedMessage();
         // _rulesWindow = new ShipyardRulesPopup(this);
@@ -54,12 +55,13 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
         _menu.OnPreviewShip += PreviewShip; // Triad
         _menu.OnSellShip += SellShip;
         // _menu.OnUnassignDeed += UnassignDeed; // Triad: removed with the Unassign button
-        // _menu.OnRenameShip += RenameShip; // Triad: removed with the footer Rename
+        _menu.OnRenameShip += RenameShip;
         // Triad: drydock tab
         _menu.LocalUserId = _player.LocalSession?.UserId.UserId;
         _menu.OnStore += (berthId, clean) => SendMessage(new ShipyardConsoleStoreMessage(berthId, clean));
         _menu.OnRetrieve += shipId => SendMessage(new ShipyardConsoleRetrieveMessage(shipId));
         _menu.OnImport += ImportLegacyShip; // Triad: legacy import
+        _menu.OnImportViewOpened += SendImportManifest; // Triad
 
         // Triad: drydock
         _menu.OnBuyBerth += sizeClass => SendMessage(new ShipyardConsoleBuyBerthMessage(sizeClass));
@@ -94,6 +96,10 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
                 if (yaml == null)
                 {
                     _sawmill.Error($"Could not read '{fileId}' to import it.");
+                    EntMan.System<SharedPopupSystem>().PopupCursor(
+                        Loc.GetString("shipyard-console-import-error-file-missing", ("ship", shipName)),
+                        PopupType.MediumCaution);
+                    SendImportManifest();
                     return;
                 }
 
@@ -108,6 +114,12 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
             });
 
         prompt.OpenCentered();
+    }
+
+    // Triad
+    private void SendImportManifest()
+    {
+        SendMessage(new ShipyardConsoleImportManifestMessage(_shipFileManagementSystem.BuildImportManifest()));
     }
 
     private void Populate(List<string> availablePrototypes, List<string> unavailablePrototypes, bool freeListings, bool validId)
@@ -129,9 +141,6 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
     {
         switch (message)
         {
-            case ShipyardConsoleImportManifestRequestMessage:
-                SendMessage(new ShipyardConsoleImportManifestMessage(_shipFileManagementSystem.BuildImportManifest()));
-                break;
             case ShipyardConsoleDrydockProgressMessage progress:
                 _menu?.SetDrydockProgress(progress.Kind, progress.Percent);
                 break;
@@ -221,10 +230,8 @@ public sealed partial class ShipyardConsoleBoundUserInterface : BoundUserInterfa
     //     SendMessage(new ShipyardConsoleUnassignDeedMessage());
     // }
 
-    // Triad: removed with the footer Rename
-    // private void RenameShip(string newName)
-    // {
-    //     SendMessage(new ShipyardConsoleRenameMessage(newName));
-    // }
-
+    private void RenameShip(string newName)
+    {
+        SendMessage(new ShipyardConsoleRenameMessage(newName));
+    }
 }
