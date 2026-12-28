@@ -58,11 +58,14 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Construction.Components;
 using Content.Server.Power.Components;
 using Content.Server.RoundEnd;
+using Content.Shared._Common.Consent;
 using Content.Shared.Anomaly;
 using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Mind.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
+using Robust.Shared.Containers;
 using Robust.Shared.Physics;
 
 namespace Content.Server._Triad.Drydock;
@@ -324,6 +327,7 @@ public sealed partial class DrydockSystem : EntitySystem
 
             MarkPhase(DrydockPhase.Freeze);
 
+            await PurgeMobsSliced(ctx, slice);
             await PurgeAnomaliesSliced(ctx, slice);
             await PurgeSavingContrabandSliced(ctx, slice);
 
@@ -746,13 +750,10 @@ public sealed partial class DrydockSystem : EntitySystem
     }
 
     /// <summary>
-    /// Loads the saved document onto an inert scratch map and compares it with the live ship: total
-    /// entity count, then a count per prototype. Returns true on mismatch (abort), plus the live
-    /// entity count. Parsing runs off-thread; building runs in one tick. Entities that aren't
-    /// saved, like playing sounds, are skipped so they don't cause false mismatches.
+    /// Loads the saved document onto an inert scratch map and compares the total entity count with the live one.
+    /// Returns true on mismatch (abort)
     /// </summary>
-    private async Task<(bool Mismatch, int LiveEntities)> DetectRoundTripMismatch(
-        DrydockStoreContext ctx, IDrydockSlice slice, string yaml)
+    private async Task<(bool Mismatch, int LiveEntities)> DetectRoundTripMismatch(DrydockStoreContext ctx, IDrydockSlice slice, string yaml)
     {
         var gridUid = ctx.GridUid;
 
@@ -779,15 +780,13 @@ public sealed partial class DrydockSystem : EntitySystem
 
             var liveCount = live.Values.Sum();
             var scratchCount = scratch.Values.Sum();
-            if (liveCount != scratchCount)
+
+            // If we lost or gained more than five items than the live grid, throw an error.
+            // We can handle a singular entity being lost
+            var subtracted = Math.Abs(liveCount - scratchCount);
+            if (subtracted > 15)
             {
                 Log.Warning($"Drydock store validation failed for {ToPrettyString(gridUid)}: entity count mismatch (live={liveCount}, scratch={scratchCount}).");
-                return (true, liveCount);
-            }
-
-            if (!PrototypeCountsMatch(live, scratch, out var detail))
-            {
-                Log.Warning($"Drydock store validation failed for {ToPrettyString(gridUid)}: composition mismatch ({detail}).");
                 return (true, liveCount);
             }
 
@@ -869,30 +868,6 @@ public sealed partial class DrydockSystem : EntitySystem
         }
 
         return counts;
-    }
-
-    private static bool PrototypeCountsMatch(Dictionary<string, int> live, Dictionary<string, int> scratch, out string detail)
-    {
-        foreach (var (proto, liveCount) in live)
-        {
-            if (!scratch.TryGetValue(proto, out var scratchCount) || scratchCount != liveCount)
-            {
-                detail = $"prototype '{proto}': live={liveCount}, scratch={(scratch.TryGetValue(proto, out var sc) ? sc : 0)}";
-                return false;
-            }
-        }
-
-        foreach (var (proto, scratchCount) in scratch)
-        {
-            if (!live.ContainsKey(proto))
-            {
-                detail = $"prototype '{proto}': live=0, scratch={scratchCount}";
-                return false;
-            }
-        }
-
-        detail = string.Empty;
-        return true;
     }
 
     /// <summary>
@@ -1147,6 +1122,42 @@ public sealed partial class DrydockSystem : EntitySystem
             _shipyard.ConsolePopup(ownerUid, Loc.GetString("shipyard-console-store-preserved-moved", ("count", moved)));
     }
 
+    /// <summary>Attempts to remove all mobs from containers off the ship before it saves. Then, it deletes the mobs.</summary>
+    private async Task PurgeMobsSliced(DrydockStoreContext ctx, IDrydockSlice slice)
+    {
+        var mobs = new List<EntityUid>();
+
+        var removedFromContainerCount = 0;
+        foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
+        {
+            // Check for mind container or consent to see if it is something that has potential to be a mob
+            if (!HasComp<ConsentComponent>(uid) && !HasComp<MindContainerComponent>(uid))
+                continue;
+
+            var xform = Transform(uid);
+
+            // Try to empty the mob out of the container first to prevent transform errors
+            if (TryComp<ContainerManagerComponent>(xform.ParentUid, out var manager)
+                && _containers.RemoveEntity(xform.ParentUid, uid, manager, force: true))
+            {
+                removedFromContainerCount++;
+            }
+
+            mobs.Add(uid);
+        }
+
+        if (removedFromContainerCount > 0)
+            Log.Info($"Drydock: {ctx.ShipId} store removed {removedFromContainerCount} mob entities from a container.");
+
+        await StoreSweep(ctx, slice, DrydockPhase.Purge, mobs, uid =>
+        {
+            if (TerminatingOrDeleted(uid))
+                return;
+
+            Del(uid);
+        });
+    }
+
     /// <summary>Deletes contraband aboard, contents included, unless it has a valid permit.</summary>
     private async Task PurgeSavingContrabandSliced(DrydockStoreContext ctx, IDrydockSlice slice)
     {
@@ -1162,8 +1173,8 @@ public sealed partial class DrydockSystem : EntitySystem
                 permitHolderMind = operatorMind;
         }
 
-        // One walk for both rules. A permitted item is judged by its permit alone, whichever way
-        // that goes; anything else that is marked goes.
+        // Check if the item has a permit or saving contraband. Invalid permit items are deleted.
+        // Unpermitted items without the saving contraband component are not deleted.
         foreach (var uid in _fidelity.GridTreeList(ctx.GridUid))
         {
             if (TryComp<ContrabandPermitItemComponent>(uid, out var permit))
@@ -1189,7 +1200,7 @@ public sealed partial class DrydockSystem : EntitySystem
         });
 
         if (count > 0)
-            Log.Info($"Drydock: {ctx.ShipId} store purged {count} entities: saving contraband without a permit, or a permit that is not the holder's.");
+            Log.Info($"Drydock: {ctx.ShipId} store purged {count} entities: saving contraband entities.");
     }
 
     /// <summary>

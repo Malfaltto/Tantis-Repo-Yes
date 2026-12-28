@@ -68,8 +68,9 @@
 
     Storing your ship is taxed on how difficult your ship is to maintain. This is determined through multiple factors:
     - Any dangerous puddles, such as slipping hazards, flammable chemicals, or corrosive chemicals.
-    - Stored explosives.
-    - Multiple high-risk generators, such as the Z-pinch fusion reactor.
+    - Medium amounts of hazardous materials, such as fissile uranium or plutonium.
+    - Explosives.
+    - Multiple high-risk or dangerous generators, such as the Z-pinch fusion reactor.
     - Armor density.
 
     A tax slip will print out from the shipyard console if you owe any taxes. All the information detailing when and how much is owed is located on the slip.

@@ -7060,3 +7060,302 @@ Entries:
   id: 2808
   time: '2026-12-21T23:24:52.0000000+00:00'
   url: https://github.com/Triad-Sector-org/Triad_Sector/pull/965
+- author: rebaserHEAD
+  changes:
+    - type: Tweak
+      message: Shuttle Statistics now comes preinstalled on your PDA.
+    - type: Remove
+      message: >-
+        Removed the Shuttle Statistics cartridge from the contractor loadout and
+        AstroVend, since every PDA has the app now.
+  id: 2809
+  time: '2026-12-22T18:35:12.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/971
+- author: TheRealMasterChief117
+  changes:
+    - type: Add
+      message: >-
+        Added an option under Graphics for disabling and enabling the new
+        interaction effects (hands and item interaction ghosts)
+    - type: Fix
+      message: >-
+        Fixed ship stores sometimes giving the 'manifest does not match loaded
+        grid' error. This shouldn't happen in the future, report if it does
+    - type: Fix
+      message: >-
+        Fixed pickup magnets (like ore bags and plant bags) stalling on ship
+        load.
+    - type: Fix
+      message: Fixed AME controllers being strange on ship load.
+  id: 2810
+  time: '2026-12-22T19:12:12.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/972
+- author: TheRealMasterChief117
+  changes:
+    - type: Add
+      message: The TDF shipyard console now has a button to rename ships
+  id: 2811
+  time: '2026-12-22T22:53:00.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/974
+- author: BoskiYourk
+  changes:
+    - type: Tweak
+      message: Updated the guidebook to have a dedicated Modification Station section!
+    - type: Tweak
+      message: >-
+        Updated the RND tree to better reflect what a player is meant to have
+        for modifying MSO equipment
+    - type: Tweak
+      message: >-
+        Updated the unstable projectiles for the HYPR and BDSS to be more
+        in-line with what the guns are meant to be power-level wise
+    - type: Tweak
+      message: >-
+        Reduces the charge-rate of the HYPR MDF-R and reduces the spread buff
+        that they HYPR MDF-O get
+    - type: Fix
+      message: >-
+        Fixed the MSO-PD BDSS and HYPR cartridges not fitting into ammo and gun
+        cases
+    - type: Fix
+      message: Fixed the MSO-PD BDSS not fitting into sidearm racks
+  id: 2812
+  time: '2026-12-23T23:13:46.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/976
+- author: whaaaaaaaaaaat
+  changes:
+    - type: Add
+      message: Adds The Abunai, a small and dangerous expedition ship.
+    - type: Remove
+      message: The Duran has been taken out back of Venmar and shot.
+  id: 2813
+  time: '2026-12-23T23:18:57.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/941
+- author: Nox38
+  changes:
+    - type: Add
+      message: Added TDF armband, obtainable from loadout and TDFDrobe
+    - type: Tweak
+      message: IFF strobes are now an armband slot item.
+  id: 2814
+  time: '2026-12-23T23:21:54.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/924
+- author: TheRealMasterChief117
+  changes:
+    - type: Fix
+      message: Fixed TDF loadouts being broken
+    - type: Fix
+      message: >-
+        Fixed radiation suit hoods deleting on save! For some reason it was
+        migrating to null
+    - type: Fix
+      message: >-
+        Fixed some roles not being able to select armbands/strobe IFFs in their
+        loadouts
+    - type: Fix
+      message: Fixed deaddrop notes being saveable
+  id: 2815
+  time: '2026-12-24T15:22:16.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/979
+- author: TheRealMasterChief117
+  changes:
+    - type: Tweak
+      message: Resprited the goliath cloak to be in line with the art style!
+    - type: Fix
+      message: Fixed the goliath hood being unable to be equipped from the cloak
+  id: 2816
+  time: '2026-12-24T17:49:03.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/980
+- author: BoskiYourk
+  changes:
+    - type: Tweak
+      message: >-
+        Rebalanced the energy and hardlight shields to be more distinct from one
+        another. The energy shield is now focused towards being a defensive tool
+        against energy and plasma weapons, while the hardlight shield is a
+        defensive tool against ballistics and melee.
+  id: 2817
+  time: '2026-12-24T23:36:20.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/982
+- author: TheRealMasterChief117
+  changes:
+    - type: Fix
+      message: Fixed 'Drydock store validation' error happening sometimes on ships.
+    - type: Fix
+      message: >-
+        Fixed wall closets deleting when 'clean & store' is used during ship
+        saving.
+  id: 2818
+  time: '2026-12-25T00:13:57.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/983
+- author: asterisksoda
+  changes:
+    - type: Fix
+      message: >-
+        Starting an emote with an apostrophe now behaves the same way in Subtle
+        as it already did in Emotes.
+  id: 2819
+  time: '2026-12-26T13:28:01.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/988
+- author: GhostC10
+  changes:
+    - type: Tweak
+      message: Raised IPC overheat threshold a bit
+    - type: Tweak
+      message: Reduced IPC shock dmg vuln
+  id: 2820
+  time: '2026-12-26T13:32:10.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/977
+- author: DDrakov
+  changes:
+    - type: Fix
+      message: >-
+        Fixed desync and potential exploit of the safety boxes able to go
+        through the limit
+  id: 2821
+  time: '2026-12-26T13:35:36.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/992
+- author: Malfaltto
+  changes:
+    - type: Add
+      message: >-
+        All non-unique instruments are available in the Instrument Style tab for
+        Harpies, and have been alphabetized!
+    - type: Add
+      message: Black footwraps are now craftable with 1 cloth!
+    - type: Tweak
+      message: >-
+        Harpies now have a 2 hit per second Unarmed that deals Slash and
+        Piercing, and can wideswing! However, they can no longer disarm.
+    - type: Tweak
+      message: Harpy default scale is now 1.0 from 0.9
+    - type: Fix
+      message: >-
+        Harpy weightless acceleration has now been properly set to 2.5, meaning
+        they now maneuver in zero G as intended.
+    - type: Fix
+      message: >-
+        Resomi, Moth, Asakim and Chimera now properly inherit baseWeightless
+        calls, meaning their zero G movement is correctly set to be above
+        average.
+  id: 2822
+  time: '2026-12-26T13:38:16.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/849
+- author: TheRealMasterChief117
+  changes:
+    - type: Fix
+      message: Fixed ship saving mice inside of a trash bag. Hello?
+  id: 2823
+  time: '2026-12-26T13:41:39.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/997
+- author: TheRealMasterChief117
+  changes:
+    - type: Fix
+      message: Fixed an issue with mobs inside of containers with ship saving
+  id: 2824
+  time: '2026-12-27T14:37:44.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1001
+- author: Eillyrea
+  changes:
+    - type: Add
+      message: >-
+        MAPPING [Citadel Auric] Additional Docking Arm, Master Control for
+        Turrets in Armoury, Plasteel Chef Vend, Maps the three remaining statues
+        with their associated lore.
+    - type: Add
+      message: Added TDF and LT. locked Blast Doors
+    - type: Add
+      message: Added the remaining TDF statues to Citadel Auric
+    - type: Tweak
+      message: >-
+        MAPPING [Citadel Auric] Patrol Team Leaders can now access armoury tier
+        1.  Firearms are now more TDF focused.  
+    - type: Fix
+      message: >-
+        MAPPING [Citadel Auric] Prisoners no longer get Darwin Awards from
+        standing next to brig windows. Overclocked Bluespace Reactor generates
+        the correct power.  Access to Blast Doors and Buttons around Auric. 
+        Replaced flatpacker with circuit imprinter.  Camera monitor outside CE
+        room now fixed, no longer watching TV.
+    - type: Fix
+      message: Locked buttons now work as intended
+  id: 2825
+  time: '2026-12-27T14:43:56.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1000
+- author: asterisksoda
+  changes:
+    - type: Fix
+      message: >-
+        Emotes that treat the emoter's displayed name as a proper noun now
+        capitalize the "the" at the beginning of the message (e.g. "The young
+        person claps." instead of "the young person claps.").
+  id: 2826
+  time: '2026-12-27T15:00:50.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1002
+- author: asterisksoda
+  changes:
+    - type: Fix
+      message: Emotes now only start with "the" when identity is blocked.
+  id: 2827
+  time: '2026-12-27T15:12:25.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1003
+- author: TheChech
+  changes:
+    - type: Fix
+      message: Fixed gas pressure pump windows waiting on the server before updating.
+    - type: Fix
+      message: >-
+        Fixed open gaslock windows not updating when their settings are changed
+        from elsewhere, such as an atmos alerts console.
+  id: 2828
+  time: '2026-12-27T15:22:18.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/991
+- author: DDrakov
+  changes:
+    - type: Tweak
+      message: Tweaked import function to refresh everytime the button is pressed
+    - type: Fix
+      message: Fixed TDF roles from getting auto purchased berths
+    - type: Fix
+      message: Fixed rare import issue when having a .PNG file that bricks the list.
+  id: 2829
+  time: '2026-12-28T12:57:36.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1005
+- author: BoskiYourk
+  changes:
+    - type: Tweak
+      message: All shelves now have two 6x2 internal storage
+  id: 2830
+  time: '2026-12-28T12:57:52.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1004
+- author: MilonPL
+  changes:
+    - type: Fix
+      message: Fix pulling alert being goofy.
+  id: 2831
+  time: '2026-12-28T13:01:55.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/990
+- author: TheRealMasterChief117
+  changes:
+    - type: Tweak
+      message: >-
+        Plants inside of hydroponics trays now age when retrieved. Make sure to
+        clear out your plants before storing.
+    - type: Fix
+      message: >-
+        Fixed export logic with ship saving to where it would sometimes export
+        the outdated version of the ship
+  id: 2832
+  time: '2026-12-28T15:06:37.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1008
+- author: BoskiYourk
+  changes:
+    - type: Add
+      message: Added a new wall recharger prototype that can be constructed
+    - type: Tweak
+      message: >-
+        Old wall rechargers no longer work, but can now be deconstructed for the
+        parts required to make a new one
+  id: 2833
+  time: '2026-12-28T17:59:40.0000000+00:00'
+  url: https://github.com/Triad-Sector-org/Triad_Sector/pull/1006

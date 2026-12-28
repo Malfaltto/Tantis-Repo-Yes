@@ -28,6 +28,7 @@ namespace Content.Client._NF.Shipyard.UI;
 [GenerateTypedNameReferences]
 public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
+    [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IResourceCache _resourceCache = default!; // Triad: drydock tab, the lockout's fonts and stripes
     [Dependency] private IComponentFactory _componentFactory = default!; // Triad: drydock, a listing's berth quote skips save-blacklisted hulls
@@ -37,9 +38,8 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
     public event Action<ButtonEventArgs>? OnOrderApproved;
     public event Action<ButtonEventArgs>? OnPreviewShip; // Triad
     // public event Action<ButtonEventArgs>? OnUnassignDeed; // Triad: removed with the Unassign button
-    // public event Action<string>? OnRenameShip; // Triad: removed with the footer Rename
-    // Triad: drydock tab. Store carries only the berth to land in, because the server resolves the
-    // ship from the card in the slot; retrieve carries the id of the row that was clicked.
+    public event Action<string>? OnRenameShip;
+    // Triad: drydock tab
     public event Action<int?, bool>? OnStore;
     public event Action<Guid>? OnRetrieve;
     public event Action<string>? OnBuyBerth;
@@ -63,11 +63,15 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
     private bool _drydockEnabled;
 
+    private bool _drydockBarred;
+
     /// <summary>The viewing account.</summary>
     public Guid? LocalUserId;
 
     private float _sinceState;
     private int _lastElapsed = -1;
+
+    public EntityUid? OwnerUid;
 
     // Progress bar indicator
     private readonly PendingOp _store = new();
@@ -235,7 +239,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         Engines.OnItemSelected += OnEngineItemSelected;
         SellShipButton.OnPressed += (args) => { OnSellShip?.Invoke(args); };
         // UnassignDeedButton.OnPressed += (args) => { OnUnassignDeed?.Invoke(args); }; // Triad: removed with the Unassign button
-        // RenameButton.OnPressed += OnRenameButtonPressed; // Triad: removed with the footer Rename
+        ConsoleRenameButton.OnPressed += _ =>
+        {
+            if (_lastDeedShip is { } deedShip)
+                OpenRenamePrompt(deedShip.Name);
+        };
 
         _cfg.OnValueChanged(TriadCCVars.DrydockMaximumShipsOut, v => _maxShipsOut = v, true);
         _cfg.OnValueChanged(TriadCCVars.DrydockIgnorePassMaxLimit, v => _ignoreMaxTileLimit = v, true);
@@ -270,7 +278,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         ViewBerthButton.Group = viewGroup;
         ViewImportButton.Group = viewGroup;
         ViewBerthButton.OnPressed += _ => SetDrydockView(importView: false);
-        ViewImportButton.OnPressed += _ => SetDrydockView(importView: true);
+        ViewImportButton.OnPressed += _ => OpenImportView();
         SetDrydockView(importView: false);
 
         LockoutTitle.FontOverride = _resourceCache.NotoStack("Bold", 44);
@@ -378,6 +386,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
     /// <summary>Triad: raised with the file id and ship name when Import is pressed.</summary>
     public event Action<string, string>? OnImport;
+
+    /// <summary>Triad: raised when the import list is opened and needs loading.</summary>
+    public event Action? OnImportViewOpened;
+
+    private bool _importsLoaded;
 
 
     private void OnCategoryItemSelected(OptionButton.ItemSelectedEventArgs args)
@@ -499,6 +512,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             {
                 var total = prototype!.Price;
                 if (_drydockEnabled
+                    && !_drydockBarred
                     && !prototype.AddComponents.ContainsKey(_componentFactory.GetComponentName<ShipSavingBlacklistComponent>())
                     && DrydockVesselBerths.TryGetBerthPrice(_protoManager, prototype.ID, out var berthPrice))
                 {
@@ -684,12 +698,14 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         SellShipButton.ToolTip = sale == ShipyardDeedSale.Return ? Loc.GetString("shipyard-console-return-tooltip") : null;
         // End Triad
 
-        // Triad: removed with the footer Rename
         // // Show/hide and enable/disable rename controls based on whether there's a ship deed
-        // var hasShipDeed = state.ShipDeedTitle != null;
-        // RenameContainer.Visible = hasShipDeed;
-        // RenameLineEdit.Editable = hasShipDeed;
-        // RenameButton.Disabled = !hasShipDeed;
+        if (_entManager.TryGetComponent<ShipyardConsoleComponent>(OwnerUid, out var consoleComp))
+        {
+            var hasShipDeed = state.ShipDeedTitle != null;
+            var showRenameButton = consoleComp.ShowRenameButton;
+            ConsoleRenameButton.Visible = showRenameButton;
+            ConsoleRenameButton.Disabled = !showRenameButton || !hasShipDeed;
+        }
 
         _retrieveCooldownSeconds = state.Drydock.RetrieveCooldownSecondsLeft; // Triad
         ApplyCarrier(state.Drydock); // Triad
@@ -709,6 +725,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         _validId = state.IsTargetIdPresent;
         _shipOutBlocksPurchase = state.Drydock.DrydockEnabled && state.Drydock.ShipsOut.Count >= _maxShipsOut; // Triad: one civilian ship out per account
         _drydockEnabled = state.Drydock.DrydockEnabled; // Triad: drydock, listings quote the berth
+        _drydockBarred = state.Drydock.DrydockOperatorBarred; // Triad
         PopulateProducts(_lastAvailableProtos, _lastUnavailableProtos, _freeListings, _validId);
 
         var hasListings = _lastAvailableProtos.Count + _lastUnavailableProtos.Count > 0;
@@ -730,6 +747,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
         _lastBerths = state.Drydock.Berths;
         _lastImportable = state.Drydock.ImportableShips; // Triad: legacy import
+        _importsLoaded = state.Drydock.ImportsLoaded; // Triad
         _lastCaptains = state.Drydock.Captains;
         // Never an alert for one's own offer; the escrow row already says it.
         _lastOffers = state.Drydock.TransferOffers.Where(o => LocalUserId == null || o.OfferedByUserId != LocalUserId).ToList();
@@ -769,12 +787,28 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             BerthSummaryLabel.Text += Loc.GetString("shipyard-console-berths-limit", ("owned", _ownBerthClasses.Count), ("limit", berthLimit));
 
         _importEnabled = state.Drydock.ImportEnabled;
-        ViewImportButton.Text = Loc.GetString("shipyard-console-view-import", ("count", state.Drydock.ImportableShips.Count));
+        ViewImportButton.Text = _importsLoaded
+            ? Loc.GetString("shipyard-console-view-import", ("count", state.Drydock.ImportableShips.Count))
+            : Loc.GetString("shipyard-console-view-import-unloaded");
         SetDrydockView(_importView);
     }
 
     private bool _importEnabled;
     private bool _importView;
+
+    private void OpenImportView()
+    {
+        SetDrydockView(importView: true);
+
+        // A reload would rebuild the rows and drop the running import's progress.
+        if (!_importView || _import.Active)
+            return;
+
+        _importsLoaded = false;
+        _lastImportable = new();
+        PopulateImports(_lastImportable);
+        OnImportViewOpened?.Invoke();
+    }
 
     private void SetDrydockView(bool importView)
     {
@@ -966,6 +1000,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         }
 
         NoImportsLabel.Visible = importable.Count == 0;
+        NoImportsLabel.Text = Loc.GetString(_importsLoaded ? "shipyard-console-import-none" : "shipyard-console-import-loading");
     }
 
     /// <summary>Hides every Import button once a confirmed import is sent.</summary>
@@ -1164,7 +1199,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         var elsewhere = _lastBerths.Where(b => b.BerthId != berthId && b.OccupantShipId == null && ShipSizeRules.Fits(shipClass, b.MaxSizeClass)).ToList();
 
         items.Add(new DrydockMenuButton.Item(Loc.GetString("shipyard-console-menu-rename"), null, _validId,
-            () => OpenRenamePrompt(occupant, shipName)));
+            () => OpenRenameStoredPrompt(occupant, shipName)));
         items.Add(new DrydockMenuButton.Item(Loc.GetString("shipyard-console-menu-move"),
             elsewhere.Count == 0 ? Loc.GetString("shipyard-console-menu-nowhere") : null, _validId && elsewhere.Count > 0,
             () => OpenMovePicker(occupant, shipName, elsewhere)));
@@ -1352,7 +1387,21 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             items).OpenCentered();
     }
 
-    private void OpenRenamePrompt(Guid shipId, string shipName)
+    private void OpenRenamePrompt(string shipName)
+    {
+        new DrydockTextPrompt(
+            Loc.GetString("shipyard-console-rename-title", ("ship", shipName)),
+            null,
+            null,
+            Loc.GetString("shipyard-console-rename-placeholder"),
+            Loc.GetString("shipyard-console-rename-button"),
+            name => DrydockNameRules.IsValidStoredShipName(name.Trim()),
+            ShuttleDeedComponent.MaxNameLength,
+            destructive: false,
+            name => OnRenameShip?.Invoke(name.Trim())).OpenCentered();
+    }
+
+    private void OpenRenameStoredPrompt(Guid shipId, string shipName)
     {
         new DrydockTextPrompt(
             Loc.GetString("shipyard-console-rename-title", ("ship", shipName)),

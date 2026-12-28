@@ -4,6 +4,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Content.Server._NF.Station.Components;
+using Content.Server.Ame.Components;
+using Content.Server.Botany.Components;
+using Content.Server.Botany.Systems;
 using Content.Server.Chemistry.Components;
 using Content.Server.Database;
 using Content.Server.DeviceNetwork.Systems;
@@ -13,10 +16,10 @@ using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.Maps;
+using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Power.Generator;
 using Content.Server.Research.Systems;
-using Content.Server.Station;
 using Content.Server.Station.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -52,22 +55,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Triad.Drydock;
 
-/// <summary>
-/// The retrieve half: claim the ship's row, verify a revision, materialize it frozen on a private
-/// staging map, revive the state that a normal spawn would have set up, and dock it at the
-/// requesting station.
-///
-/// <para>The ship arrives paused and stays paused until the dock moves it. That is not a precaution
-/// bolted onto the slicing, it is what makes the slicing possible: the revive epilogue below now
-/// spans many ticks, and a ship that were live for those ticks would be sitting alone, airless and
-/// unpiloted on a private map, simulating itself against half-restored state. Frozen, it holds
-/// perfectly still until the moment it is handed over.</para>
-///
-/// <para>Every sweep in the epilogue finds its targets by walking the ship's transform tree
-/// (<see cref="SnapshotOnGrid{T}"/>), which has no paused check, so all of it works verbatim on a
-/// frozen ship. That is what the whole design rests on; do not "fix" a sweep to
-/// <c>EntityQueryEnumerator</c>, which skips paused entities and would find nothing.</para>
-/// </summary>
 public sealed partial class DrydockSystem
 {
     [Dependency] private ShuttleSystem _shuttle = default!;
@@ -79,6 +66,7 @@ public sealed partial class DrydockSystem
     [Dependency] private NPCSystem _npc = default!;
     [Dependency] private WiresSystem _wires = default!;
     [Dependency] private DeviceNetworkSystem _deviceNetwork = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
     [Dependency] private ResearchSystem _research = default!;
     [Dependency] private ShuttleConsoleLockSystem _consoleLock = default!;
     [Dependency] private GeneratorSystem _generator = default!;
@@ -89,6 +77,8 @@ public sealed partial class DrydockSystem
     [Dependency] private OpenableSystem _openable = default!;
     [Dependency] private ItemCabinetSystem _itemCabinet = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+
+    private static readonly ProtoId<VesselPrototype> DefaultVesselFallbackId = "Framework";
 
     /// <summary>
     /// Retrieves a stored ship and presents it at <paramref name="stationUid"/>.
@@ -289,14 +279,11 @@ public sealed partial class DrydockSystem
     /// <summary>
     /// Gets a ship's first revision's raw YML data.
     /// </summary>
-    public async Task<string?> GetShipYamlData(Guid shipId, Guid owner)
+    public async Task<string?> GetShipYamlData(Guid shipId)
     {
         var header = await _store.GetShipHeader(shipId);
 
         string? yamlData = null;
-
-        if (header != null && header.OwnerUserId != owner)
-            return yamlData;
 
         if (header == null)
             return yamlData;
@@ -304,7 +291,7 @@ public sealed partial class DrydockSystem
         var ctx = new DrydockRetrieveContext
         {
             ShipId = shipId,
-            OwnerUserId = owner
+            OwnerUserId = header.OwnerUserId,
         };
 
         try
@@ -335,54 +322,41 @@ public sealed partial class DrydockSystem
             if (current == null)
                 return yamlData;
 
-            var revisions = await slice.Await(_store.ListRetrievableRevisions(ctx.ShipId));
             GuardRetrieveResume(ctx);
 
-            foreach (var revision in revisions)
+            byte[] yamlBytes;
+            try
             {
-                var isCurrent = revision == current.Ship.CurrentRevision;
-
-                await slice.Begin(DrydockPhase.Fetch, 0);
-                GuardRetrieveResume(ctx);
-
-                var stored = isCurrent
-                    ? current
-                    : await slice.Await(_store.LoadRevision(ctx.ShipId, revision));
-
-                if (stored == null)
-                    continue;
-
-                byte[] yamlBytes;
-                try
-                {
-                    yamlBytes = DecompressZstd(stored.Blob);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"Drydock: {ctx.ShipId} revision {revision} would not decompress during export, falling back: {e.Message}");
-                    continue;
-                }
-
-                if (!SHA256.HashData(yamlBytes).AsSpan().SequenceEqual(stored.Revision.Checksum))
-                {
-                    Log.Error($"Drydock: {ctx.ShipId} revision {revision} failed its checksum during export, falling back.");
-                    continue;
-                }
-
-                await slice.Begin(DrydockPhase.Serialize, 0);
-
-                try
-                {
-                    var formatVer = stored.Revision.DrydockFormatVer;
-                    await slice.Await(Task.Run(() => DetectDrift(yamlData = Encoding.UTF8.GetString(yamlBytes), formatVer)));
-                }
-                catch (Exception e) when (e is not OperationCanceledException)
-                {
-                    Log.Error($"Drydock: {ctx.ShipId} revision {revision} could not be read for drift: {e.Message}");
-                }
-
-                await slice.Begin(DrydockPhase.Commit, 0);
+                yamlBytes = DecompressZstd(current.Blob);
             }
+            catch (Exception e)
+            {
+                Log.Error(
+                    $"Drydock: {ctx.ShipId} revision {current} would not decompress during export, falling back: {e.Message}");
+                return null;
+            }
+
+            if (!SHA256.HashData(yamlBytes).AsSpan().SequenceEqual(current.Revision.Checksum))
+            {
+                Log.Error(
+                    $"Drydock: {ctx.ShipId} revision {current} failed its checksum during export, falling back.");
+                return null;
+            }
+
+            await slice.Begin(DrydockPhase.Serialize, 0);
+
+            try
+            {
+                var formatVer = current.Revision.DrydockFormatVer;
+                await slice.Await(Task.Run(() =>
+                    DetectDrift(yamlData = Encoding.UTF8.GetString(yamlBytes), formatVer)));
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                Log.Error($"Drydock: {ctx.ShipId} revision {current} could not be read for drift: {e.Message}");
+            }
+
+            await slice.Begin(DrydockPhase.Commit, 0);
         }
         catch (OperationCanceledException)
         {
@@ -622,9 +596,7 @@ public sealed partial class DrydockSystem
                         return new DrydockRetrieveOutcome(DrydockRetrieve.Refused(DrydockRetrieveResult.StationLost));
                     }
 
-                    // The ship's own station, now that the move has thawed it. Synchronous, so it fits
-                    // the no-await span from the dock to the return. See ReviveSliced for why it
-                    // cannot run on the frozen ship.
+                    // Attempt to recreate the shuttle's station entity that allows it to have deaddrop faxes, expedition capability, and more
                     RecreateStation(grid, stored.Ship);
                     timer.Mark("station_init");
 
@@ -1028,6 +1000,7 @@ public sealed partial class DrydockSystem
 
         await ReviveConsoleLocksSliced(grid, slice);
         await ReviveGeneratorsSliced(grid, slice);
+        await ReviveAmeControllersSliced(grid, slice);
 
         if (!mapInitRaised)
         {
@@ -1047,6 +1020,8 @@ public sealed partial class DrydockSystem
 
         await RehydrateDamageSliced(grid, slice);
 
+        await KillPlantsInTraysSliced(grid, slice);
+
         // Re-generate repair data. The purchase event typically handles this, so we need to do it here.
         // TODO: make this optional so we can have ships that don't regen repair data
         _shipRepair.GenerateRepairData(grid);
@@ -1064,11 +1039,7 @@ public sealed partial class DrydockSystem
         // Grant needed components from the vessel proto
         _shipyard.GrantVesselComponents(grid, ResolveVesselProto(grid, record));
 
-        // The station itself is NOT recreated here: that waits for the dock's thaw, in the pipeline's
-        // tail. Joining a station raises StationGridAddedEvent and StationPostInitEvent, whose
-        // subscribers register the ship with the world: on the frozen ship they would read paused
-        // entities and register the staging map (the FTL system takes it as a destination).
-
+        // The station itself is NOT recreated here. It is recreated after the ship is unpaused
         timer.Mark("station");
     }
 
@@ -1127,6 +1098,21 @@ public sealed partial class DrydockSystem
         {
             if (TryComp<T>(uid, out var comp))
                 body(uid, comp);
+        });
+    }
+
+    /// <summary>
+    /// Kill any plants inside of hydroponics trays.
+    /// </summary>
+    private Task KillPlantsInTraysSliced(EntityUid grid, IDrydockSlice slice)
+    {
+        return SweepOnGrid<PlantHolderComponent>(grid, slice, DrydockPhase.Sweeps, (uid, holder) =>
+        {
+            if (!Exists(uid) || holder.Seed == null || holder.Dead)
+                return;
+
+            _plantHolder.Die(uid, holder);
+            holder.Health = 0;
         });
     }
 
@@ -1315,6 +1301,24 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
+    /// Ensures that AME controllers aren't actively supplying power when set to not injecting.
+    /// Prevents infinite power sources.
+    /// </summary>
+    private Task ReviveAmeControllersSliced(EntityUid grid, IDrydockSlice slice)
+    {
+        return SweepOnGrid<AmeControllerComponent>(grid, slice, DrydockPhase.Sweeps, (uid, controller) =>
+        {
+            if (controller.Injecting)
+                return;
+
+            if (!TryComp<PowerSupplierComponent>(uid, out var supplier) || supplier.MaxSupply == 0)
+                return;
+
+            supplier.MaxSupply = 0;
+        });
+    }
+
+    /// <summary>
     /// A slot's lock state is not saved either, and a cabinet locks its
     /// slot to its door on map init. A retrieved closed cabinet therefore handed out its contents
     /// through the closed door ("cabinets that require them to be opened no longer do").
@@ -1367,14 +1371,6 @@ public sealed partial class DrydockSystem
         });
     }
 
-    /// <summary>
-    /// The row is authoritative for ownership, and this is where the grid learns it. The
-    /// ownership component rides the document, so without this a transferred ship would come back
-    /// stamped with its previous owner, the console would refuse the new owner's store as "not
-    /// yours", and a store by the old owner would file the row back under them. Its last-status
-    /// timestamp is round-scoped absolute time too, and a previous round's clock would feed the
-    /// offline-deletion timer nonsense, so that is re-derived here as well.
-    /// </summary>
     private void RefreshShipOwnership(EntityUid grid, DrydockShip record)
     {
         var ownership = EnsureComp<ShipOwnershipComponent>(grid);
@@ -1386,45 +1382,19 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// The station a hull with no vessel prototype gets. Built here rather than as a gameMap
-    /// prototype because gameMap requires a mapPath, and a fallback has no map to point at; a
-    /// prototype naming a file it never loads would be a lie in the data.
-    ///
-    /// <para><c>StandardTriadVessel</c> is what every vessel's own station config names, so this
-    /// differs from a purchased ship's station only in carrying no per-vessel job list, name
-    /// template or vessel id. It brings the station records, expedition data and job spawning that
-    /// being stationless takes away.</para>
+    /// Tries to find a vessel prototype ID from the drydock ship record. If that fails, it looks for the <see cref="VesselComponent"/> on the grid.
+    /// If all that fails, it uses <see cref="DefaultVesselFallbackId"/>.
     /// </summary>
-    private static readonly StationConfig GenericVesselStation = new()
+    private ProtoId<VesselPrototype> ResolveVesselProto(EntityUid grid, DrydockShip record)
     {
-        StationPrototype = "StandardTriadVessel",
-        StationComponentOverrides = new ComponentRegistry(),
-    };
+        var possibeVesselId = !string.IsNullOrEmpty(record.VesselProto) ? record.VesselProto : VesselIdOnGrid(grid);
 
-    /// <summary>
-    /// The vessel this hull came from, row first and grid second. The row is filled in by the store
-    /// from the ship's own station, which a legacy import never had one of; the grid's
-    /// <c>VesselComponent</c> is written by the purchase, is not on the ship-save exporter's strip
-    /// list and is not stripped at store either, so it rides both kinds of document. A hull that was
-    /// never bought - a mapped one, or a save old enough to predate the component - carries neither,
-    /// and that is what the plain station is for.
-    ///
-    /// <para>The row is not healed here. The next store of this hull reads the recreated station's
-    /// vessel information, or failing that this same component, and files it.</para>
-    /// </summary>
-    private string? ResolveVesselProto(EntityUid grid, DrydockShip record)
-    {
-        if (!string.IsNullOrEmpty(record.VesselProto))
-            return record.VesselProto;
+        if (possibeVesselId == null || !_protoMan.HasIndex<VesselPrototype>(possibeVesselId))
+            return DefaultVesselFallbackId;
 
-        return VesselIdOnGrid(grid);
+        return possibeVesselId;
     }
 
-    /// <summary>
-    /// The vessel id the purchase wrote onto the grid's own <c>VesselComponent</c>, or null when it
-    /// carries none. The fallback source for both the store and the retrieve; each asks its own
-    /// primary source first.
-    /// </summary>
     private string? VesselIdOnGrid(EntityUid grid)
     {
         return TryComp<VesselComponent>(grid, out var vessel) && !string.IsNullOrEmpty(vessel.VesselId.Id)
@@ -1444,45 +1414,26 @@ public sealed partial class DrydockSystem
     }
 
     /// <summary>
-    /// The station a ship comes back as. It is recreated rather than restored because a station is
-    /// round-scoped, and the ship's own name is passed through so a player's rename survives rather
-    /// than being replaced by the prototype's name generator.
-    ///
-    /// <para>A hull with no recoverable vessel still gets a station, just a plain one. Coming back
-    /// stationless is not a safe answer: without <c>StationMemberComponent</c> a ship is invisible
-    /// to station records, expeditions, late-join spawning and everything else keyed on stations.
-    /// Legacy imports are the population that lands here, because the store reads the vessel id off
-    /// the ship's own station and an import is staged into the console's;
-    /// <see cref="ResolveVesselProto"/> is what recovers it from the grid instead.</para>
+    /// Recreates the station that this ship should have. It attempts to get the vessel ID that the ship originally had.
+    /// If that's not possible, it uses <see cref="DefaultVesselFallbackId"/>.
     /// </summary>
     private void RecreateStation(EntityUid grid, DrydockShip record)
     {
         var vesselProto = ResolveVesselProto(grid, record);
 
-        StationConfig stationConfig;
-        bool known;
+        if (!_protoMan.TryIndex<GameMapPrototype>(vesselProto, out var stationProto))
+            return;
 
-        if (!string.IsNullOrEmpty(vesselProto)
-            && _protoMan.TryIndex<GameMapPrototype>(vesselProto, out var stationProto)
-            && stationProto.Stations.TryGetValue(vesselProto, out var vesselConfig))
-        {
-            stationConfig = vesselConfig;
-            known = true;
-        }
-        else
-        {
-            Log.Info($"Drydock: {record.ShipGuid} has no vessel prototype ('{vesselProto}'); giving it a plain station.");
-            stationConfig = GenericVesselStation;
-            known = false;
-        }
+        if (!stationProto.Stations.TryGetValue(vesselProto, out var vesselConfig))
+            return;
 
-        var station = _station.InitializeNewStation(stationConfig, new[] { grid }, Name(grid));
+        // Reset the grid's vessel component incase it changed/old vessel proto was deleted
+        var vesselStore = EnsureComp<VesselComponent>(grid);
+        vesselStore.VesselId = vesselProto;
 
-        // Only a ship that came from a vessel can claim to be one. A generic station keeps the
-        // component the prototype gives it, with no vessel named, rather than being labelled as a
-        // hull it is not. Naming it is also what lets the next store file the id back onto the row.
-        if (known)
-            EnsureComp<ExtraShuttleInformationComponent>(station).Vessel = vesselProto;
+        // Make the station
+        var station = _station.InitializeNewStation(vesselConfig, new[] { grid }, Name(grid));
+        EnsureComp<ExtraShuttleInformationComponent>(station).Vessel = vesselProto;
     }
 
     /// <summary>The inverse of <see cref="CompressZstd"/>.</summary>
