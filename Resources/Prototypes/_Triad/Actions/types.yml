@@ -11,17 +11,3 @@
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.VoiceMimicryUiKey.Key
-
-- type: entity
-  parent: BaseAction
-  id: ActionGravityJumpDash
-  name: Jump
-  description: Lunge forward a short distance.
-  components:
-  - type: Action
-    useDelay: 1
-    icon:
-      sprite: Interface/Actions/jump.rsi
-      state: icon
-  - type: InstantAction
-    event: !type:GravityJumpEvent {}

@@ -8,31 +8,21 @@
     sprite: _DV/Objects/Weapons/Melee/dualswords.rsi
   - type: MeleeWeapon
     autoAttack: true
-    attackRate: 10
+    attackRate: 5
     wideAnimationRotation: 225
     swingLeft: true
     damage:
       types:
-        Slash: 2
+        Slash: 5
     soundHit:
         path: /Audio/_Triad/Weapons/swordslice.ogg
   - type: Wieldable
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Slash: 3
+        Slash: 5
   - type: Item
     sprite: _DV/Objects/Weapons/Melee/dualswords.rsi
-  - type: JumpAbility
-    jumpDistance: 2
-    jumpThrowSpeed: 20
-    jumpSound: /Audio/Effects/Footsteps/suitstep2.ogg
-  - type: ActionGrant
-    actions:
-    - ActionGravityJumpDash
-  - type: ItemActionGrant
-    actions:
-    - ActionGravityJumpDash
   - type: Clothing
     quickEquip: false
     slots:
