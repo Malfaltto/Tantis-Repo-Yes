@@ -1,8 +1,8 @@
 - type: construction
   id: ClothingMaskGoliath
   name: goliath mask
-  graph: GoliathMask
   description: A chitinous mask that changes how the wearers voice sounds... but to what?
+  graph: GoliathMask
   startNode: start
   targetNode: ClothingMaskGoliath
   category: construction-category-clothing

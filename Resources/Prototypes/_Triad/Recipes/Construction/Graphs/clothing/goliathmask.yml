@@ -7,7 +7,7 @@
     - to: ClothingMaskGoliath
       steps:
       - tag: HelmetEVA
-        name: an EVA helmet
+        name: recipes-goliath-mask-eva
         icon:
           sprite: Clothing/Head/Helmets/eva_large.rsi
           state: icon
