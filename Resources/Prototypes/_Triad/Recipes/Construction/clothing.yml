@@ -1,7 +1,7 @@
 - type: construction
   id: ClothingMaskGoliath
   name: goliath mask
-  graph: CraftGoliathMask
+  graph: GoliathMask
   startNode: start
   targetNode: ClothingMaskGoliath
   category: construction-category-clothing

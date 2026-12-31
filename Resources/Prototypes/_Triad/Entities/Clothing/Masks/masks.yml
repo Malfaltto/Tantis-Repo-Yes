@@ -53,7 +53,7 @@
       - state: equipped-mask-unshaded-hydrakin
         shader: unshaded
   - type: Construction
-    graph: CraftGoliathMask
+    graph: GoliathMask
     node: ClothingMaskGoliath
   - type: SpeechSoundsReplacer
     speechSounds: GoliathMask
