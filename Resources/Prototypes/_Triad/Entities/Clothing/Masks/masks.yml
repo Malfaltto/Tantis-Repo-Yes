@@ -28,7 +28,7 @@
 
 - type: entity
   parent: ClothingMaskBase
-  id: ClothingHeadGoliathMask
+  id: ClothingMaskGoliath
   name: goliath mask
   description: A mask made up of an EVA helmet, a chunk of xeno chitin, the tattered remains of a goliath cloak, and some intercom scrap. It has an alien-sounding voice modulator built in that wouldn't hide ones identity well. Why does it sound so strange?
   components:
@@ -54,7 +54,7 @@
         shader: unshaded
   - type: Construction
     graph: CraftGoliathMask
-    node: ClothingHeadGoliathMask
+    node: ClothingMaskGoliath
   - type: SpeechSoundsReplacer
     speechSounds: GoliathMask
   - type: BreathMask
