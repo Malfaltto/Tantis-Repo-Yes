@@ -24,7 +24,7 @@
       sprite: Interface/Actions/jump.rsi
       state: icon
   - type: LimitedCharges
-    maxCharges: 3
+    maxCharges: 2
   - type: AutoRecharge
     rechargeDuration: 8
   - type: InstantAction
