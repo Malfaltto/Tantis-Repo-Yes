@@ -161,8 +161,8 @@
         layer:
         - MobLayer
   - type: Damageable
-    damageContainer: Inorganic
-    damageModifierSet: RGlass
+    damageContainer: StructuralInorganic
+    damageModifierSet: MonolithicEntityModifier
   - type: PassiveDamage
     allowedStates:
     - Alive
@@ -218,7 +218,7 @@
     solution: chemicals
   - type: Bloodstream
     bloodReagent: Gestalzitine
-    bloodMaxVolume: 0.01
+    bloodMaxVolume: 0.5 # Traid - Upped from 0.01 to 0.5 to allow practical harvesting
   - type: NightVision
     relayOverlay: false
     goggleEffect: true
