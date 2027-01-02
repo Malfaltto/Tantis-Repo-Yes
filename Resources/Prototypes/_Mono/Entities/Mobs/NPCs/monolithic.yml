@@ -410,6 +410,22 @@
             sprite: _Triad/Effects/plasma_burns.rsi
             state: plasma-humanoid
             visible: true
+  - type: SpamEmitSound
+    minInterval: 5
+    maxInterval: 15
+    sound:
+      collection: GolomSounds
+      params:
+        volume: 8
+        maxDistance: 20
+        variation: 0.05
+  - type: SoundWhileAlive
+  - type: FootstepModifier
+    footstepSoundCollection:
+      path: /Audio/_Triad/Effects/Golom/golomstep.ogg
+      params:
+        variation: 0.05
+        volume: -3  
   - type: DamageStateVisuals
     states:
       Alive:
